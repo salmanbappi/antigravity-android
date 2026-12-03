@@ -110,6 +110,21 @@ public final class WebViewHost {
         });
     }
 
+    public int getTextZoom() {
+        return TextZoomPrefs.getTextZoom(context);
+    }
+
+    public void setTextZoom(final int zoom) {
+        final int clamped = TextZoomPrefs.clamp(zoom);
+        TextZoomPrefs.setTextZoom(context, clamped);
+        webView.post(new Runnable() {
+            @Override
+            public void run() {
+                WebSettingsFactory.applyTextZoom(webView, clamped);
+            }
+        });
+    }
+
     /** Loads our asset UI with the app config injected ahead of every app script. */
     public void loadApp() {
         AppLoader.load(context, webView, theme, bridge);

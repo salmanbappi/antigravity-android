@@ -136,6 +136,18 @@ public final class AndroidBridge {
         }
     }
 
+    @JavascriptInterface
+    public int getTextZoom() {
+        return ui.getTextZoom();
+    }
+
+    @JavascriptInterface
+    public void setTextZoom(String token, int zoom) {
+        if (matchesNativeBridgeToken(token)) {
+            ui.setTextZoom(zoom);
+        }
+    }
+
     // Native-only helpers used while preparing the trusted app document.
     public boolean isEngineReady() {
         return engine.isReady();
