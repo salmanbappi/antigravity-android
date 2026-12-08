@@ -17,11 +17,6 @@ function notify() {
       var token = (typeof window !== 'undefined' && window.__AG_NATIVE_BRIDGE_TOKEN__)
         ? String(window.__AG_NATIVE_BRIDGE_TOKEN__) : '';
       state.hasAndroid = true;
-      if (typeof window.Android.setThemeByUser === 'function') {
-        window.Android.setThemeByUser(token, theme);
-      } else if (typeof window.Android.setTheme === 'function') {
-        window.Android.setTheme(token, theme);
-      }
       if (typeof window.Android.onVisualThemeChanged === 'function') {
         window.Android.onVisualThemeChanged(token, theme);
       }

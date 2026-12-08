@@ -2,6 +2,7 @@ package com.agy.theme;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.res.Configuration;
 import android.webkit.WebView;
 
 /**
@@ -45,6 +46,22 @@ public final class ThemeManager {
         return controller.getTheme();
     }
 
+    public String getThemeForConfig(Configuration config) {
+        return controller.getThemeForConfig(config);
+    }
+
+    public String getSystemTheme() {
+        return controller.getSystemTheme();
+    }
+
+    public String getSystemThemeForConfig(Configuration config) {
+        return controller.getSystemThemeForConfig(config);
+    }
+
+    public boolean isSystemDark() {
+        return controller.isSystemDark();
+    }
+
     public boolean isDark() {
         return controller.isDark();
     }
@@ -66,9 +83,7 @@ public final class ThemeManager {
     }
 
     public void applyToActivity(Activity activity) {
-        if (activity != null) {
-            ActivityPainter.apply(activity, controller.isDark());
-        }
+        controller.applyToActivity(activity);
     }
 
     public void applyToWebView(WebView webView) {

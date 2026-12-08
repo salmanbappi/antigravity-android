@@ -2,8 +2,11 @@ package com.agy.theme;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.res.Configuration;
 
 import com.agy.util.MainThreadPost;
+
+import java.util.concurrent.atomic.AtomicLong;
 
 /** Owns the persisted theme mode and resolved current context. */
 public final class ThemeController {
@@ -11,6 +14,7 @@ public final class ThemeController {
     private final Context appContext;
     private Context currentContext;
     private int mode;
+    private final AtomicLong themeGeneration = new AtomicLong(0);
 
     public ThemeController(Context context) {
         this.appContext = context.getApplicationContext();
@@ -33,6 +37,7 @@ public final class ThemeController {
             return;
         }
         this.mode = newMode;
+        themeGeneration.incrementAndGet();
         ThemePrefs.save(appContext, newMode);
     }
 
@@ -53,14 +58,18 @@ public final class ThemeController {
         // The bridge calls this on a WebView thread; window/bars must change on
         // the main thread. Apply right away so status/nav bars and the window
         // background track the Web UI without waiting for a resume.
-        LauncherIconSwitcher.scheduleSwitch(isDark());
+        final long expectedGen = themeGeneration.incrementAndGet();
+        final boolean dark = isDark();
+        LauncherIconSwitcher.scheduleSwitch(dark);
         final Activity activity = currentContext instanceof Activity
                 ? (Activity) currentContext : null;
         if (activity != null) {
-            final boolean dark = isDark();
             MainThreadPost.post(new Runnable() {
                 @Override
                 public void run() {
+                    if (themeGeneration.get() != expectedGen || isDark() != dark) {
+                        return;
+                    }
                     ActivityPainter.apply(activity, dark);
                 }
             });
@@ -74,14 +83,19 @@ public final class ThemeController {
      */
     public boolean setThemeByUser(String theme) {
         boolean changed = setTheme(theme);
-        LauncherIconSwitcher.scheduleSwitch(isDark());
+        if (changed) {
+            LauncherIconSwitcher.scheduleSwitch(isDark());
+        }
         return changed;
     }
 
     /** Called when the Web UI paints a visual theme, without altering user mode preference. */
     public void onVisualThemeChanged(final String visual) {
         final boolean dark = "dark".equalsIgnoreCase(visual);
-        setMode(dark ? ThemeColors.MODE_DARK : ThemeColors.MODE_LIGHT);
+        if (dark != isDark()) {
+            return;
+        }
+        final long expectedGen = themeGeneration.incrementAndGet();
         LauncherIconSwitcher.scheduleSwitch(dark);
         final Activity activity = currentContext instanceof Activity
                 ? (Activity) currentContext : null;
@@ -89,25 +103,61 @@ public final class ThemeController {
             MainThreadPost.post(new Runnable() {
                 @Override
                 public void run() {
+                    if (themeGeneration.get() != expectedGen || isDark() != dark) {
+                        return;
+                    }
                     ActivityPainter.apply(activity, dark);
                 }
             });
         }
     }
 
+    public void applyToActivity(Activity activity) {
+        if (activity != null) {
+            themeGeneration.incrementAndGet();
+            ActivityPainter.apply(activity, isDark());
+        }
+    }
+
     /** Effective theme as a "light"/"dark" string (system mode is resolved). */
     public String getTheme() {
-        return isDark() ? ThemeColors.THEME_DARK : ThemeColors.THEME_LIGHT;
+        return getThemeForConfig(null);
+    }
+
+    public String getThemeForConfig(Configuration config) {
+        return isDarkForConfig(config) ? ThemeColors.THEME_DARK : ThemeColors.THEME_LIGHT;
     }
 
     public boolean isDark() {
-        return isDark(currentContext != null ? currentContext : appContext);
+        return isDarkForConfig(null);
+    }
+
+    public boolean isDarkForConfig(Configuration config) {
+        Context ctx = currentContext != null ? currentContext : appContext;
+        return ThemeResolver.isDark(mode, config, ctx);
     }
 
     public boolean isDark(Context context) {
         Context ctx = context != null ? context
                 : (currentContext != null ? currentContext : appContext);
-        return ThemeResolver.isDark(mode, ctx);
+        return ThemeResolver.isDark(mode, null, ctx);
+    }
+
+    public boolean isSystemDark() {
+        return isSystemDarkForConfig(null);
+    }
+
+    public boolean isSystemDarkForConfig(Configuration config) {
+        Context ctx = currentContext != null ? currentContext : appContext;
+        return ThemeResolver.isSystemDark(config, ctx);
+    }
+
+    public String getSystemTheme() {
+        return getSystemThemeForConfig(null);
+    }
+
+    public String getSystemThemeForConfig(Configuration config) {
+        return isSystemDarkForConfig(config) ? ThemeColors.THEME_DARK : ThemeColors.THEME_LIGHT;
     }
 
     public int getBackgroundColor() {

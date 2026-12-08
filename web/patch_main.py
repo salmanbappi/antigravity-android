@@ -92,6 +92,23 @@ def patch_main(file_path):
         print(f"[web-patch] Patched plugin OAuth sign-in mode to REDIRECT (1) ({oauth_count} match)")
         modified = True
 
+    theme_change_pattern = re.compile(
+        r'onThemeChange:\(([A-Za-z0-9_$]+),([A-Za-z0-9_$]+)\)=>\{'
+    )
+    content, tc_count = theme_change_pattern.subn(
+        lambda m: (
+            f"onThemeChange:({m.group(1)},{m.group(2)})=>{{"
+            f"try{{if(({m.group(1)}==='system'||{m.group(1)}==='light'||{m.group(1)}==='dark')"
+            f"&&window.Android&&typeof window.Android.setThemeByUser==='function')"
+            f"window.Android.setThemeByUser(window.__AG_NATIVE_BRIDGE_TOKEN__||'',{m.group(1)})}}catch(_){{}}"
+        ),
+        content,
+        count=1,
+    )
+    if tc_count > 0:
+        print(f"[web-patch] Synced onThemeChange mode to AndroidBridge.setThemeByUser ({tc_count} match)")
+        modified = True
+
     if "Desktop Mode" in content or "ag_desktop_mode" in content:
         print("[web-patch] Desktop Mode toggle already present in main.js")
     else:
@@ -194,8 +211,19 @@ def inject_desktop_mode(content):
                 switch_comp = sw_m2.group(1)
 
     orig_theme = theme_match.group(0)
+    synced_theme = re.sub(
+        r'onSelect:([A-Za-z0-9_$]+)\}\)$',
+        lambda m: (
+            f"onSelect:P=>{{try{{var t=P===1?'system':(P===2?'light':'dark');"
+            f"if(window.Android&&typeof window.Android.setThemeByUser==='function')"
+            f"window.Android.setThemeByUser(window.__AG_NATIVE_BRIDGE_TOKEN__||'',t)}}catch(_){{}}"
+            f"return {m.group(1)}(P)}}}})"
+        ),
+        orig_theme,
+        count=1,
+    )
     injected_theme = (
-        orig_theme
+        synced_theme
         + f',{react_id}.createElement({item_comp},{{label:"Desktop Mode",description:"Use desktop viewport and user agent for the workspace",'
         + f'rightElement:{react_id}.createElement({switch_comp},{{checked:isDesktop,onCheckedChange:onDesktopToggle}})}})'
         + f',{react_id}.createElement({item_comp},{{label:"Interface Scale",description:"Adjust text and UI zoom level ("+textZoom+"%)",'

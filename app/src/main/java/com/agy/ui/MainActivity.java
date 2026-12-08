@@ -94,6 +94,7 @@ public class MainActivity extends Activity
     private String pendingNotificationConversationId = null;
     private boolean notificationPermissionPrompted = false;
     private String lastAppliedTheme = null;
+    private String lastSystemTheme = null;
     private boolean destroying = false;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -340,6 +341,7 @@ public class MainActivity extends Activity
                 appLoaded = false;
                 loadedGeneration = -1;
                 lastAppliedTheme = null;
+                lastSystemTheme = null;
                 if (splash != null) {
                     splash.showLoading();
                 }
@@ -521,7 +523,7 @@ public class MainActivity extends Activity
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
-        refreshTheme();
+        refreshTheme(newConfig);
     }
 
     @Override
@@ -596,15 +598,32 @@ public class MainActivity extends Activity
     }
 
     private void refreshTheme() {
-        String resolved = themeManager != null ? themeManager.getTheme() : "light";
-        if (resolved.equals(lastAppliedTheme)) {
+        refreshTheme(null);
+    }
+
+    private void refreshTheme(Configuration config) {
+        if (themeManager != null) {
+            themeManager.updateContext(this);
+        }
+        String systemTheme = themeManager != null ? themeManager.getSystemThemeForConfig(config) : "light";
+        String resolved = themeManager != null ? themeManager.getThemeForConfig(config) : "light";
+        boolean resolvedChanged = !resolved.equals(lastAppliedTheme);
+        boolean systemChanged = !systemTheme.equals(lastSystemTheme);
+        if (!resolvedChanged && !systemChanged) {
             return;
         }
-        lastAppliedTheme = resolved;
-        ThemeRefresher.refresh(this, themeManager, rootLayout, splash, webViewHost);
+        if (resolvedChanged) {
+            lastAppliedTheme = resolved;
+            ThemeRefresher.refresh(this, themeManager, rootLayout, splash, webViewHost);
+        }
+        lastSystemTheme = systemTheme;
         if (webViewHost != null && webViewHost.getWebView() != null) {
             webViewHost.getWebView().evaluateJavascript(
-                    "window.__AG_RESOLVED_THEME__='" + resolved + "'; window.__agOnSystemThemeChanged && window.__agOnSystemThemeChanged();", null);
+                    "window.__AG_SYSTEM_THEME__=" + org.json.JSONObject.quote(systemTheme) + ";"
+                            + "window.__AG_RESOLVED_THEME__=" + org.json.JSONObject.quote(resolved) + ";"
+                            + "window.__agOnSystemThemeChanged && window.__agOnSystemThemeChanged("
+                            + org.json.JSONObject.quote(systemTheme) + ");",
+                    null);
         }
     }
 
