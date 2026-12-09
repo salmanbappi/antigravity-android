@@ -736,6 +736,30 @@ def inject_mobile_settings_search(content):
         return content, False
     pec_fn = pec_matches[-1]
 
+    # Add optional mobile prop to PEc so mobile Settings uses bg-background, px-4 alignment, and touch sizing.
+    content, n_pec_sig = re.subn(
+        rf'(function {re.escape(pec_fn)}\(\{{screens:[A-Za-z0-9_$]+,query:[A-Za-z0-9_$]+,onQueryChange:[A-Za-z0-9_$]+)(\}}\)\{{)',
+        r'\1,mobile:_agMob\2',
+        content,
+        count=1,
+    )
+    if n_pec_sig:
+        content = content.replace(
+            'className:"sticky top-0 bg-sidebar px-2 pt-3 pb-1"',
+            'className:_agMob?"sticky top-0 z-10 bg-background px-4 pt-2 pb-2":"sticky top-0 bg-sidebar px-2 pt-3 pb-1"',
+            1,
+        )
+        content = content.replace(
+            'className:"agy-field focus-within-ring relative flex items-center h-8 rounded-lg bg-sidebar-muted border border-border"',
+            'className:_agMob?"agy-field focus-within-ring relative flex items-center h-9 rounded-lg bg-muted border border-border":"agy-field focus-within-ring relative flex items-center h-8 rounded-lg bg-sidebar-muted border border-border"',
+            1,
+        )
+        content = content.replace(
+            'Sj("mx-2 px-2 py-1 rounded-lg cursor-pointer flex flex-col scroll-mt-14",',
+            'Sj(_agMob?"mx-4 px-3 py-2 rounded-lg cursor-pointer flex flex-col scroll-mt-14":"mx-2 px-2 py-1 rounded-lg cursor-pointer flex flex-col scroll-mt-14",',
+            1,
+        )
+
     uac_idx = content.find('text:"Settings"')
     if uac_idx == -1:
         print("[web-patch] warning: mobile Settings root anchor not found", file=sys.stderr)
@@ -779,11 +803,13 @@ def inject_mobile_settings_search(content):
         f'[_agSq,_agSetSq]=(0,{react_id}.useState)(""),'
         f'_agSb=_agSq.trim()!=="";'
     )
+    rest_children = body_children[len(settings_hdr):].lstrip(",")
     search_ui = (
+        f'{settings_hdr},'
         f'_agSs&&{react_id}.createElement({pec_fn},'
         f'{{screens:[...({shared_var}.includes("Account")?["Account"]:[]),...{screens_var}],'
-        f'query:_agSq,onQueryChange:_agSetSq}}),'
-        f'!_agSb&&{react_id}.createElement({react_id}.Fragment,null,{body_children})'
+        f'query:_agSq,onQueryChange:_agSetSq,mobile:!0}}),'
+        f'!_agSb&&{react_id}.createElement({react_id}.Fragment,null,{rest_children})'
     )
 
     footer_start = m2.start(4)

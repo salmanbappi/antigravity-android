@@ -1,3 +1,21 @@
+# Antigravity for Android v2.39.0.2
+
+## Release Packages
+
+| Package | Application ID | Runtime Port | Description |
+| :--- | :--- | :--- | :--- |
+| **`antigravity.apk`** | `com.agy` | 45157 | Standard production release with original Google account checks. |
+| **`antigravity-region-bypass.apk`** | `com.agy` | 45157 | Region-bypass edition with account eligibility check bypass. |
+| **`SHA256SUMS.txt`** | — | — | Cryptographic SHA-256 checksums for verification. |
+
+## Changes & Fixes (v2.39.0.2)
+
+### 1. Mobile Settings Search UI Polish
+* Moved the mobile **Search settings** bar (`PEc`) below the **Settings** heading (`SAc`) in `UAc` instead of rendering it above the title.
+* Styled `PEc` with `mobile: true` (`bg-background` sticky header, `px-4` horizontal alignment, `h-9` touch-friendly `bg-muted` input, and `mx-4 px-3 py-2` result rows) to eliminate the mismatched `bg-sidebar` box on mobile.
+
+---
+
 # Antigravity for Android v2.39.0.1
 
 ## Release Packages

@@ -13,9 +13,9 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: 'Release Tag (e.g. v2.39.0.1)'
+        description: 'Release Tag (e.g. v2.39.0.2)'
         required: false
-        default: 'v2.39.0.1'
+        default: 'v2.39.0.2'
       draft:
         description: 'Create Draft Release'
         type: boolean
@@ -151,9 +151,9 @@ jobs:
 
             ---
 
-            ### What's New in v2.39.0.1 (Antigravity 2.39.0)
+            ### What's New in v2.39.0.2 (Antigravity 2.39.0)
 
-            * **Mobile & Standalone Feature Unlock:** Exposed **Gemini API Keys** (`Settings > Models & Usage > API Keys`) with native `AndroidBridge.relaunchApp` core/WebView restart support, enabled **Search settings** inside the mobile Settings sheet, unlocked **Seasonal touches** (`holidayFrost`) on `Gj.Web.Mobile`, and enabled worker `diffComputation` and `fileTokenization` on mobile.
+            * **Mobile & Standalone Feature Unlock & UI Polish:** Fixed mobile **Search settings** placement and styling (positioned below the **Settings** heading with seamless `bg-background`, `px-4` alignment, and `h-9` touch input), exposed **Gemini API Keys** (`Settings > Models & Usage > API Keys`) with native `AndroidBridge.relaunchApp` core/WebView restart support, unlocked **Seasonal touches** (`holidayFrost`) on `Gj.Web.Mobile`, and enabled worker `diffComputation` and `fileTokenization` on mobile.
             * **Upstream Antigravity 2.39.0:** Updated `language_server` (`2.39.0-6460267027103744`) and embedded web UI assets with automated patch verification.
             * **Conversation Scroll & Web UI Performance:** Fixed `web_optimizations` scroll/turn selectors (`contain: layout style`, removed `.agy-sidebar-row` `content-visibility: auto`, disabled full-viewport `mask-image` alpha passes, and stripped `.home-greeting-frosted` mobile blurs). Added `patch_main.py` passes to hoist `CustomMarkdown` static `<style>`/`has()` rules into `<head>`, optimize `IIb()` scroll distance checks, tune upward pagination batches (`8..15` steps), coordinate `cEb`/`cQ` `overflowAnchor` restoration, and scope patch `MutationObserver`s off chat streaming.
             * **Lease-Based CPU WakeLock (`WakeLockHolder`):** Replaced the continuous 24/7 `agy::core` partial wake lock with ref-counted holds (`ui_foreground`, `gateway`, `js_agent_turn`) and bounded activity/RPC leases (`10 min` OS timeout cap) to eliminate idle background drain while keeping active turns alive.
@@ -169,4 +169,4 @@ jobs:
             ---
 
             > [!NOTE]
-            > **Seamless Upgrades:** Built with the consistent embedded signing keystore (`APP_VERSION_CODE=2390001`). You can install this update directly over previous v2.x/v3.x releases without uninstalling or losing local projects.
+            > **Seamless Upgrades:** Built with the consistent embedded signing keystore (`APP_VERSION_CODE=2390002`). You can install this update directly over previous v2.x/v3.x releases without uninstalling or losing local projects.
