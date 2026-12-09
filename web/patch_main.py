@@ -128,6 +128,14 @@ def patch_main(file_path):
     if changed_pag:
         modified = True
 
+    content, changed_feat = expose_android_features(content)
+    if changed_feat:
+        modified = True
+
+    content, changed_mss = inject_mobile_settings_search(content)
+    if changed_mss:
+        modified = True
+
     if modified:
         with open(file_path, "w", encoding="utf-8") as f:
             f.write(content)
@@ -632,6 +640,164 @@ def optimize_pagination_and_scroll_anchor(content):
 
     content = content[:win_start] + win + content[win_end:]
     print("[web-patch] Coordinated cEb/cQ overflowAnchor restoration & rAF-coalesced scroll button updates")
+    return content, True
+
+
+def expose_android_features(content):
+    """Enable standalone-compatible features gated away from Gj.Web / Gj.Web.Mobile."""
+    changed = False
+
+    # 1. Gemini API Keys (Settings > Models & Usage > API Keys): allow Gj.Web alongside Gj.Electron.
+    content, n = re.subn(
+        r'(geminiApiKeys:\{feature:\{enabled:!1\},\s*applyAll:\[\{runtimeGating:\{host:\[Gj\.Electron)\]\}(,feature:\{enabled:!0\}\})',
+        r'\1,Gj.Web]}\2',
+        content,
+        count=1,
+    )
+    if n:
+        print("[web-patch] Exposed geminiApiKeys feature for Gj.Web")
+        changed = True
+
+    # 2. Wire Android relaunchApp bridge fallback in iuc (API Keys Relaunch button).
+    if "window.Android.relaunchApp" not in content:
+        content, n = re.subn(
+            r'(function [A-Za-z0-9_$]+\(\{isActive:[A-Za-z0-9_$]+,flushDraftRef:[A-Za-z0-9_$]+\}\)\{[^;]{0,200}?=)([A-Za-z0-9_$]+)\(\)\.get\("electronNativeFeature"\)\?\.relaunchApp',
+            r'\1\2().get("electronNativeFeature")?.relaunchApp??(typeof window!=="undefined"&&window.Android&&typeof window.Android.relaunchApp==="function"?()=>window.Android.relaunchApp(window.__AG_NATIVE_BRIDGE_TOKEN__||""):void 0)',
+            content,
+            count=1,
+        )
+        if n:
+            print("[web-patch] Bridged Android relaunchApp for Gemini API Key Relaunch button")
+            changed = True
+
+    # 3. Seasonal touches (holidayFrost): allow Gj.Web.Mobile alongside Gj.Web.Desktop/Electron.
+    content, n = re.subn(
+        r'(holidayFrost:\{feature:\{enabled:!1,ignoreDate:!1\},\s*applyAll:\[\{runtimeGating:\{host:\[Gj\.Web\.Desktop),(Gj\.Electron\],customFlag:"enable-holiday-frost"\},feature:\{enabled:!0\}\},\{runtimeGating:\{host:\[Gj\.Web\.Desktop),(Gj\.Electron\],customFlag:"enable-holiday-frost-ignore-date")',
+        r'\1,Gj.Web.Mobile,\2,Gj.Web.Mobile,\3',
+        content,
+        count=1,
+    )
+    if n:
+        print("[web-patch] Exposed holidayFrost (Seasonal touches) for Gj.Web.Mobile")
+        changed = True
+
+    # 4. Settings Search: enable by default and remove the Gj.Web.Mobile + narrow killer override.
+    content, n = re.subn(
+        r'settingsSearch:\{feature:\{enabled:!(?:1|0)\},\s*applyAll:\[\{runtimeGating:\{customFlag:"enable-settings-search"\},feature:\{enabled:!0\}\}\],\s*important:\[\{runtimeGating:\{host:\[Gj\.Extension\]\},feature:null\},\s*\{runtimeGating:\{host:\[Gj\.Web\.Mobile\],viewportWidthCohort:\["narrow"\]\},feature:null\}\s*\]\}',
+        'settingsSearch:{feature:{enabled:!0},applyAll:[{runtimeGating:{customFlag:"enable-settings-search"},feature:{enabled:!0}}],important:[{runtimeGating:{host:[Gj.Extension]},feature:null}]}',
+        content,
+        count=1,
+    )
+    if n:
+        print("[web-patch] Enabled settingsSearch for mobile and web")
+        changed = True
+
+    # 5. Worker diffComputation & fileTokenization: allow Gj.Web.Mobile alongside Gj.Web.Desktop/Electron.
+    content, n = re.subn(
+        r'(diffComputation:\{feature:[A-Za-z0-9_$]+,applyFirst:\[\{runtimeGating:\{host:\[Gj\.Web\.Desktop),(Gj\.Electron\]\},get feature\(\))',
+        r'\1,Gj.Web.Mobile,\2',
+        content,
+        count=1,
+    )
+    if n:
+        print("[web-patch] Exposed diffComputation worker for Gj.Web.Mobile")
+        changed = True
+
+    content, n = re.subn(
+        r'(fileTokenization:\{feature:null,applyAll:\[\{runtimeGating:\{customFlag:"enable-enhanced-file-viewer",host:\[Gj\.Web\.Desktop),(Gj\.Electron\]\},get feature\(\))',
+        r'\1,Gj.Web.Mobile,\2',
+        content,
+        count=1,
+    )
+    if n:
+        print("[web-patch] Exposed fileTokenization for Gj.Web.Mobile")
+        changed = True
+
+    return content, changed
+
+
+def inject_mobile_settings_search(content):
+    """Render the settings search combobox (PEc) at the top of the mobile Settings root view."""
+    if "_agSs" in content:
+        print("[web-patch] Mobile settings search already present")
+        return content, False
+
+    ss_idx = content.find('"data-settings-search"')
+    if ss_idx == -1:
+        print("[web-patch] warning: settings search input anchor not found; skipping mobile settings search", file=sys.stderr)
+        return content, False
+    pec_win = content[max(0, ss_idx - 1200):ss_idx]
+    pec_matches = re.findall(
+        r'function ([A-Za-z0-9_$]+)\(\{screens:[A-Za-z0-9_$]+,query:[A-Za-z0-9_$]+,onQueryChange:[A-Za-z0-9_$]+\}\)\{',
+        pec_win,
+    )
+    if not pec_matches:
+        print("[web-patch] warning: settings search component not found; skipping mobile settings search", file=sys.stderr)
+        return content, False
+    pec_fn = pec_matches[-1]
+
+    uac_idx = content.find('text:"Settings"')
+    if uac_idx == -1:
+        print("[web-patch] warning: mobile Settings root anchor not found", file=sys.stderr)
+        return content, False
+    win_start = max(0, uac_idx - 1200)
+    win_end = min(len(content), uac_idx + 1200)
+    win = content[win_start:win_end]
+
+    m1 = re.search(
+        r'([A-Za-z0-9_$]+)\(\)\.settings\.isScreenVisible\("Provide Feedback"\),'
+        r'\{sharedNavItems:([A-Za-z0-9_$]+),globalScreens:[A-Za-z0-9_$]+,workspaces:[A-Za-z0-9_$]+,showWorkspacesSection:[A-Za-z0-9_$]+\}=[A-Za-z0-9_$]+\(\);'
+        r'([A-Za-z0-9_$]+)=\[\.\.\.\2\.filter\([^\n;]+\];',
+        win,
+    )
+    m2 = re.search(
+        r'return ([A-Za-z0-9_$]+)\.createElement\("div",\{ref:([A-Za-z0-9_$]+)\.setHost,className:"relative h-full w-full overflow-hidden"\},'
+        r'\1\.createElement\(([A-Za-z0-9_$]+),\{offset:-[A-Za-z0-9_$]+,active:[A-Za-z0-9_$]+,depth:0,footer:(.*?)\},'
+        r'(\1\.createElement\([A-Za-z0-9_$]+,\{text:"Settings"\}\))',
+        win,
+        re.DOTALL,
+    )
+    if not m1 or not m2:
+        print("[web-patch] warning: mobile Settings component pattern not matched", file=sys.stderr)
+        return content, False
+
+    xk_fn, shared_var, screens_var = m1.groups()
+    react_id, _, fgb_comp, footer_expr, settings_hdr = m2.groups()
+
+    fgb_call_start = m2.start() + m2.group(0).find(f'{react_id}.createElement({fgb_comp},')
+    open_paren = fgb_call_start + len(f'{react_id}.createElement')
+    close_paren = _find_call_end(win, open_paren)
+    if close_paren == -1:
+        print("[web-patch] warning: mobile Settings depth-0 panel closing paren not found", file=sys.stderr)
+        return content, False
+
+    hdr_rel = m2.start(5)
+    body_children = win[hdr_rel:close_paren]
+
+    hooks = (
+        f'var _agSs={xk_fn}().get("settingsSearch")?.enabled??!1,'
+        f'[_agSq,_agSetSq]=(0,{react_id}.useState)(""),'
+        f'_agSb=_agSq.trim()!=="";'
+    )
+    search_ui = (
+        f'_agSs&&{react_id}.createElement({pec_fn},'
+        f'{{screens:[...({shared_var}.includes("Account")?["Account"]:[]),...{screens_var}],'
+        f'query:_agSq,onQueryChange:_agSetSq}}),'
+        f'!_agSb&&{react_id}.createElement({react_id}.Fragment,null,{body_children})'
+    )
+
+    footer_start = m2.start(4)
+    new_win = (
+        win[:m2.start()]
+        + hooks
+        + win[m2.start():footer_start]
+        + f'_agSb?void 0:({footer_expr})'
+        + win[m2.end(4):hdr_rel]
+        + search_ui
+        + win[close_paren:]
+    )
+    content = content[:win_start] + new_win + content[win_end:]
+    print("[web-patch] Injected Settings Search (PEc) into mobile Settings root view")
     return content, True
 
 if __name__ == "__main__":

@@ -296,6 +296,24 @@ public class MainActivity extends Activity
         handler.postDelayed(this::startCoreService, 400);
     }
 
+    /** Restart CoreServerService in place without clearing runtime extraction marker. */
+    public void relaunchCore() {
+        splash.clearFatal();
+        appLoaded = false;
+        loadedGeneration = -1;
+        splashDeadline = System.currentTimeMillis() + SPLASH_TIMEOUT_MS;
+        splash.showLoading();
+        CoreServiceLauncher.stop(this);
+        handler.removeCallbacks(pollServer);
+        handler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                startCoreService();
+                handler.post(pollServer);
+            }
+        }, 400);
+    }
+
     /**
      * Page load finished, but the Web UI has NOT necessarily painted yet (the
      * app bundle is large), so the splash is NOT dismissed here. Dismissal is

@@ -1,3 +1,22 @@
+# Antigravity for Android v2.39.0.1
+
+## Release Packages
+
+| Package | Application ID | Runtime Port | Description |
+| :--- | :--- | :--- | :--- |
+| **`antigravity.apk`** | `com.agy` | 45157 | Standard production release with original Google account checks. |
+| **`antigravity-region-bypass.apk`** | `com.agy` | 45157 | Region-bypass edition with account eligibility check bypass. |
+| **`SHA256SUMS.txt`** | — | — | Cryptographic SHA-256 checksums for verification. |
+
+## Changes & Fixes (v2.39.0.1)
+
+### 1. Mobile & Standalone Feature Exposure
+* Exposed **Gemini API Keys** (`geminiApiKeys`) for `Gj.Web` in **Settings > Models & Usage > API Keys**, backed by token-gated `AndroidBridge.relaunchApp` -> `MainActivity.relaunchCore()` for the **Relaunch** action.
+* Enabled **Search settings** (`settingsSearch`) across mobile and web, and injected the `PEc` search combobox into the mobile Settings root screen (`UAc`).
+* Enabled **Seasonal touches** (`holidayFrost`), worker `diffComputation`, and `fileTokenization` for `Gj.Web.Mobile`.
+
+---
+
 # Antigravity for Android v2.39.0.0
 
 ## Release Packages

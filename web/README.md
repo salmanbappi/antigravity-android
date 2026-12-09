@@ -134,6 +134,10 @@ web/
    - Hoists `CustomMarkdown` (`pR`) static CSS blocks once into `document.head` (`style[data-agy="pr-markdown-styles"]`) and mounts `style[data-agy="pr-markdown-divider-styles"]` only when `ja` virtualized divider rules are needed, removing per-message `<style>` elements from `[data-markdown-root]`.
    - Optimizes `IIb()` with a `WeakMap` cache for `[data-turn-content="latest"]` and a distant-scroll fast path (`raw > max(2000, 2 * clientHeight)`), and coalesces `cQ` scroll-to-bottom button checks via `requestAnimationFrame`.
    - Tunes upward pagination batching (`Imb`: `minBatchSize: 8`, `multiplier: 0.35`, `maxBatchSize: 15`, `throttleMs: 150`) and coordinates `cEb` (`$P`) `scrollTop` restoration with `cQ`'s `overflowAnchor` toggle (`_agRestoreAnchor`).
+3. **Standalone & Mobile Feature Exposure:**
+   - Unlocks `geminiApiKeys` (`Gj.Web` alongside `Gj.Electron`) and wires `window.Android.relaunchApp(token)` for the **Relaunch** button in **Settings > Models & Usage > API Keys**.
+   - Enables `holidayFrost` (**Seasonal touches**), `diffComputation`, and `fileTokenization` on `Gj.Web.Mobile`.
+   - Enables `settingsSearch` across mobile/web and injects the `PEc` search combobox into the mobile Settings root screen (`UAc`).
 
 ---
 
@@ -151,6 +155,7 @@ web/
 | `getTheme` | `() => string` | Returns current host theme. |
 | `isDesktopMode` | `() => boolean` | Returns current Desktop Mode state. |
 | `setDesktopMode` | `(token: string, enabled: boolean) => void` | Switches WebView User-Agent and viewport layout (token-gated). |
+| `relaunchApp` | `(token: string) => void` | Restarts `CoreServerService` in place and reloads the WebView once ready (token-gated). |
 | `openDirectoryPicker` | `(token: string) => void` | Opens Android SAF folder picker for project selection (token-gated). |
 | `saveBlob` | `(token, base64, filename, mime) => void` | Saves generated Base64 blobs safely via `FileDownloader` into Downloads. |
 | `notifyAgentEvent` | `(token, type, title, body) => void` | Fires clickable background agent notifications when backgrounded. |

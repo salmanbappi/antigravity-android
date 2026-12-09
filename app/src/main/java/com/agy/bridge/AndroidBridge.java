@@ -148,6 +148,23 @@ public final class AndroidBridge {
         }
     }
 
+    /** Restarts CoreServerService and reloads the WebView once the engine is ready again. */
+    @JavascriptInterface
+    public void relaunchApp(String token) {
+        if (!matchesNativeBridgeToken(token)) {
+            return;
+        }
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) {
+            act.runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    act.relaunchCore();
+                }
+            });
+        }
+    }
+
     // Native-only helpers used while preparing the trusted app document.
     public boolean isEngineReady() {
         return engine.isReady();
