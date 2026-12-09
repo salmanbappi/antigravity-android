@@ -1,3 +1,21 @@
+# Antigravity for Android v2.39.0.0
+
+## Release Packages
+
+| Package | Application ID | Runtime Port | Description |
+| :--- | :--- | :--- | :--- |
+| **`antigravity.apk`** | `com.agy` | 45157 | Standard production release with original Google account checks. |
+| **`antigravity-region-bypass.apk`** | `com.agy` | 45157 | Region-bypass edition with account eligibility check bypass. |
+| **`SHA256SUMS.txt`** | — | — | Cryptographic SHA-256 checksums for verification. |
+
+## Changes & Fixes (v2.39.0.0)
+
+### 1. Upstream Antigravity 2.39.0 Core & Web UI
+* Automated upstream upgrade to `language_server` (`2.39.0-6460267027103744`) and latest embedded web UI assets.
+* Verified all ELF compatibility patches (`crash_suppressor`, `pidfd`, `resolv_redirect`, `sigill_handler`, `sigprocmask`, `faccessat`, `fchmodat`, `pty_shell`, gates) and `web/build.sh` bundles.
+
+---
+
 # Antigravity for Android v2.38.0.0
 
 ## Release Packages

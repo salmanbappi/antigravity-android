@@ -22,12 +22,28 @@ def patch_main(file_path):
     modified = False
 
     # Fix voice left_home unmount abort bug
-    target_unmount = 'E.current!==YU||DU||kV("left_home")'
-    replacement_unmount = 'E.current!==YU||DU||XU||kV("left_home")'
-    if target_unmount in content:
-        content = content.replace(target_unmount, replacement_unmount)
-        print("[web-patch] Patched voice left_home unmount race condition")
-        modified = True
+    lh_idx = content.find('("left_home")')
+    if lh_idx != -1:
+        lh_win = content[max(0, lh_idx - 120):min(len(content), lh_idx + 1600)]
+        lh_m = re.search(
+            r'([A-Za-z0-9_$]+)\.current!==([A-Za-z0-9_$]+)\|\|([A-Za-z0-9_$]+)\|\|([A-Za-z0-9_$]+)\("left_home"\)',
+            lh_win,
+        )
+        if lh_m:
+            ref_var, gen_var, ws_var, reset_fn = lh_m.groups()
+            start_m = re.search(
+                rf'if\(!\(([A-Za-z0-9_$]+)\|\|{re.escape(ws_var)}\|\|',
+                lh_win[lh_m.end():],
+            )
+            if start_m:
+                starting_var = start_m.group(1)
+                content = content.replace(
+                    lh_m.group(0),
+                    f'{ref_var}.current!=={gen_var}||{ws_var}||{starting_var}||{reset_fn}("left_home")',
+                    1,
+                )
+                print("[web-patch] Patched voice left_home unmount race condition")
+                modified = True
 
     # Separate AbortError from NotReadableError in microphone error handler
     err_anchor = 'case "NotReadableError":case "AbortError":'
@@ -131,7 +147,8 @@ def inject_desktop_mode(content):
         window_end = min(len(content), theme_idx + 500)
         window_text = content[window_start:window_end]
         theme_pattern = re.compile(
-            r'([A-Za-z0-9_$]+)\.createElement\(([A-Za-z0-9_$]+),\{label:"Theme",.*?onSelect:[A-Za-z0-9_$]+\}\)'
+            r'([A-Za-z0-9_$]+)\.createElement\(([A-Za-z0-9_$]+),\{label:"Theme",.*?onSelect:[A-Za-z0-9_$]+\}\)',
+            re.DOTALL,
         )
         theme_match = theme_pattern.search(window_text)
         if theme_match:
@@ -139,7 +156,7 @@ def inject_desktop_mode(content):
 
     if not theme_match:
         print("[web-patch] pattern not matched: theme element not found", file=sys.stderr)
-        return False
+        return content, False
 
     # 2. State hook injection pattern in Appearance component:
     # Pattern A (legacy): Matches var C=g!==3,D=g!==2,E=F=>G=>{F===t&&v(G)};
@@ -157,7 +174,7 @@ def inject_desktop_mode(content):
 
     if not hook_match and not ret_target:
         print(f"[web-patch] patterns not matched: hook=False, ret_target=False", file=sys.stderr)
-        return False
+        return content, False
 
     hook_code = (
         f"var [isDesktop,setIsDesktop]=(0,{react_id}.useState)(()=>{{"
@@ -213,7 +230,7 @@ def inject_desktop_mode(content):
         last_ret_pos = pre_theme.rfind(ret_target)
         if last_ret_pos == -1:
             print("[web-patch] failed to locate return statement before theme element", file=sys.stderr)
-            return False
+            return content, False
         pre_theme = pre_theme[:last_ret_pos] + hook_code + ret_target + pre_theme[last_ret_pos + len(ret_target):]
         content = pre_theme + post_theme
 
@@ -465,23 +482,23 @@ def optimize_pagination_and_scroll_anchor(content):
     win = content[win_start:win_end]
 
     beb_m = re.search(
-        r'const ([A-Za-z0-9_$]+)=new WeakMap;\s*'
+        r'(const|var) ([A-Za-z0-9_$]+)=new WeakMap;\s*'
         r'function ([A-Za-z0-9_$]+)\(([A-Za-z0-9_$]+),([A-Za-z0-9_$]+)\)\{\s*'
-        r'return performance\.now\(\)-\4\.markedAt<=250&&Math\.abs\(\3\.scrollTop-\4\.targetTop\)<=2\}\s*'
+        r'return performance\.now\(\)-\5\.markedAt<=250&&Math\.abs\(\4\.scrollTop-\5\.targetTop\)<=2\}\s*'
         r'function ([A-Za-z0-9_$]+)\(([A-Za-z0-9_$]+)\)\{\s*'
-        r'var ([A-Za-z0-9_$]+)=\1\.get\(\6\);\s*'
-        r'if\(!\7\)return!1;\s*'
-        r'if\(\2\(\6,\7\)\)return queueMicrotask\(\(\)=>\{\1\.get\(\6\)===\7&&\1\.delete\(\6\)\}\),!0;\s*'
-        r'\1\.delete\(\6\);return!1\}',
+        r'var ([A-Za-z0-9_$]+)=\2\.get\(\7\);\s*'
+        r'if\(!\8\)return!1;\s*'
+        r'if\(\3\(\7,\8\)\)return queueMicrotask\(\(\)=>\{\2\.get\(\7\)===\8&&\2\.delete\(\7\)\}\),!0;\s*'
+        r'\2\.delete\(\7\);return!1\}',
         win,
     )
     if not beb_m:
         print("[web-patch] warning: $P/aEb/bEb block not matched", file=sys.stderr)
         return content, changed
 
-    p_map, aeb_fn, a1_v, b1_v, beb_fn, a2_v, b2_v = beb_m.groups()
+    decl_kw, p_map, aeb_fn, a1_v, b1_v, beb_fn, a2_v, b2_v = beb_m.groups()
     beb_replacement = (
-        f'const {p_map}=new WeakMap,_agRestoreAnchor=new WeakMap;'
+        f'{decl_kw} {p_map}=new WeakMap,_agRestoreAnchor=new WeakMap;'
         f'function {aeb_fn}({a1_v},{b1_v}){{return performance.now()-{b1_v}.markedAt<=250&&Math.abs({a1_v}.scrollTop-{b1_v}.targetTop)<=2}}'
         f'function {beb_fn}({a2_v}){{var {b2_v}={p_map}.get({a2_v});if(!{b2_v})return!1;'
         f'if({aeb_fn}({a2_v},{b2_v}))return queueMicrotask(()=>{{if({p_map}.get({a2_v})==={b2_v}){{{p_map}.delete({a2_v});_agRestoreAnchor.get({a2_v})?.()}}}}),!0;'
