@@ -644,21 +644,21 @@ def optimize_pagination_and_scroll_anchor(content):
 
 
 def expose_android_features(content):
-    """Enable standalone-compatible features gated away from Gj.Web / Gj.Web.Mobile."""
+    """Enable standalone-compatible features gated away from Web / Web.Mobile."""
     changed = False
 
-    # 1. Gemini API Keys (Settings > Models & Usage > API Keys): allow Gj.Web alongside Gj.Electron.
+    # 1. Gemini API Keys (Settings > Models & Usage > API Keys): enable for Web/Mobile.
     content, n = re.subn(
-        r'(geminiApiKeys:\{feature:\{enabled:!1\},\s*applyAll:\[\{runtimeGating:\{host:\[Gj\.Electron)\]\}(,feature:\{enabled:!0\}\})',
-        r'\1,Gj.Web]}\2',
+        r'geminiApiKeys:\{feature:\{enabled:!1\}(?:,\s*applyAll:\[\{runtimeGating:\{host:\[[A-Za-z0-9_$]+\.Electron\]\},feature:\{enabled:!0\}\}\])?\}',
+        'geminiApiKeys:{feature:{enabled:!0}}',
         content,
         count=1,
     )
     if n:
-        print("[web-patch] Exposed geminiApiKeys feature for Gj.Web")
+        print("[web-patch] Exposed geminiApiKeys feature for Web/Mobile")
         changed = True
 
-    # 2. Wire Android relaunchApp bridge fallback in iuc (API Keys Relaunch button).
+    # 2. Wire Android relaunchApp bridge fallback in API Keys Relaunch button.
     if "window.Android.relaunchApp" not in content:
         content, n = re.subn(
             r'(function [A-Za-z0-9_$]+\(\{isActive:[A-Za-z0-9_$]+,flushDraftRef:[A-Za-z0-9_$]+\}\)\{[^;]{0,200}?=)([A-Za-z0-9_$]+)\(\)\.get\("electronNativeFeature"\)\?\.relaunchApp',
@@ -670,21 +670,21 @@ def expose_android_features(content):
             print("[web-patch] Bridged Android relaunchApp for Gemini API Key Relaunch button")
             changed = True
 
-    # 3. Seasonal touches (holidayFrost): allow Gj.Web.Mobile alongside Gj.Web.Desktop/Electron.
+    # 3. Seasonal touches (holidayFrost): allow Web.Mobile alongside Web.Desktop/Electron.
     content, n = re.subn(
-        r'(holidayFrost:\{feature:\{enabled:!1,ignoreDate:!1\},\s*applyAll:\[\{runtimeGating:\{host:\[Gj\.Web\.Desktop),(Gj\.Electron\],customFlag:"enable-holiday-frost"\},feature:\{enabled:!0\}\},\{runtimeGating:\{host:\[Gj\.Web\.Desktop),(Gj\.Electron\],customFlag:"enable-holiday-frost-ignore-date")',
-        r'\1,Gj.Web.Mobile,\2,Gj.Web.Mobile,\3',
+        r'(holidayFrost:\{feature:\{enabled:!1,ignoreDate:!1\},\s*applyAll:\[\{runtimeGating:\{host:\[([A-Za-z0-9_$]+)\.Web\.Desktop),(\2\.Electron\],customFlag:"enable-holiday-frost"\},feature:\{enabled:!0\}\},\{runtimeGating:\{host:\[\2\.Web\.Desktop),(\2\.Electron\],customFlag:"enable-holiday-frost-ignore-date"\})',
+        r'\1,\2.Web.Mobile,\3,\2.Web.Mobile,\4',
         content,
         count=1,
     )
     if n:
-        print("[web-patch] Exposed holidayFrost (Seasonal touches) for Gj.Web.Mobile")
+        print("[web-patch] Exposed holidayFrost (Seasonal touches) for Web.Mobile")
         changed = True
 
-    # 4. Settings Search: enable by default and remove the Gj.Web.Mobile + narrow killer override.
+    # 4. Settings Search: enable by default and remove the Web.Mobile + narrow killer override.
     content, n = re.subn(
-        r'settingsSearch:\{feature:\{enabled:!(?:1|0)\},\s*applyAll:\[\{runtimeGating:\{customFlag:"enable-settings-search"\},feature:\{enabled:!0\}\}\],\s*important:\[\{runtimeGating:\{host:\[Gj\.Extension\]\},feature:null\},\s*\{runtimeGating:\{host:\[Gj\.Web\.Mobile\],viewportWidthCohort:\["narrow"\]\},feature:null\}\s*\]\}',
-        'settingsSearch:{feature:{enabled:!0},applyAll:[{runtimeGating:{customFlag:"enable-settings-search"},feature:{enabled:!0}}],important:[{runtimeGating:{host:[Gj.Extension]},feature:null}]}',
+        r'settingsSearch:\{feature:\{enabled:!(?:1|0)\},\s*applyAll:\[\{runtimeGating:\{customFlag:"enable-settings-search"\},feature:\{enabled:!0\}\}\],\s*important:\[\{runtimeGating:\{host:\[([A-Za-z0-9_$]+)\.Extension\]\},feature:null\},\s*\{runtimeGating:\{host:\[\1\.Web\.Mobile\],viewportWidthCohort:\["narrow"\]\},feature:null\}\s*\]\}',
+        r'settingsSearch:{feature:{enabled:!0},applyAll:[{runtimeGating:{customFlag:"enable-settings-search"},feature:{enabled:!0}}],important:[{runtimeGating:{host:[\1.Extension]},feature:null}]}',
         content,
         count=1,
     )
@@ -692,32 +692,32 @@ def expose_android_features(content):
         print("[web-patch] Enabled settingsSearch for mobile and web")
         changed = True
 
-    # 5. Worker diffComputation & fileTokenization: allow Gj.Web.Mobile alongside Gj.Web.Desktop/Electron.
+    # 5. Worker diffComputation & fileTokenization: allow Web.Mobile alongside Web.Desktop/Electron.
     content, n = re.subn(
-        r'(diffComputation:\{feature:[A-Za-z0-9_$]+,applyFirst:\[\{runtimeGating:\{host:\[Gj\.Web\.Desktop),(Gj\.Electron\]\},get feature\(\))',
-        r'\1,Gj.Web.Mobile,\2',
+        r'(diffComputation:\{feature:[A-Za-z0-9_$]+,\s*applyFirst:\[\{runtimeGating:\{host:\[([A-Za-z0-9_$]+)\.Web\.Desktop),(\2\.Electron\]\},\s*get feature\(\))',
+        r'\1,\2.Web.Mobile,\3',
         content,
         count=1,
     )
     if n:
-        print("[web-patch] Exposed diffComputation worker for Gj.Web.Mobile")
+        print("[web-patch] Exposed diffComputation worker for Web.Mobile")
         changed = True
 
     content, n = re.subn(
-        r'(fileTokenization:\{feature:null,applyAll:\[\{runtimeGating:\{customFlag:"enable-enhanced-file-viewer",host:\[Gj\.Web\.Desktop),(Gj\.Electron\]\},get feature\(\))',
-        r'\1,Gj.Web.Mobile,\2',
+        r'(fileTokenization:\{feature:null,\s*applyAll:\[\{runtimeGating:\{customFlag:"enable-enhanced-file-viewer",\s*host:\[([A-Za-z0-9_$]+)\.Web\.Desktop),(\2\.Electron\]\},\s*get feature\(\))',
+        r'\1,\2.Web.Mobile,\3',
         content,
         count=1,
     )
     if n:
-        print("[web-patch] Exposed fileTokenization for Gj.Web.Mobile")
+        print("[web-patch] Exposed fileTokenization for Web.Mobile")
         changed = True
 
     return content, changed
 
 
 def inject_mobile_settings_search(content):
-    """Render the settings search combobox (PEc) at the top of the mobile Settings root view."""
+    """Render the settings search combobox at the top of the mobile Settings root view."""
     if "_agSs" in content:
         print("[web-patch] Mobile settings search already present")
         return content, False
@@ -726,7 +726,7 @@ def inject_mobile_settings_search(content):
     if ss_idx == -1:
         print("[web-patch] warning: settings search input anchor not found; skipping mobile settings search", file=sys.stderr)
         return content, False
-    pec_win = content[max(0, ss_idx - 1200):ss_idx]
+    pec_win = content[max(0, ss_idx - 2500):ss_idx]
     pec_matches = re.findall(
         r'function ([A-Za-z0-9_$]+)\(\{screens:[A-Za-z0-9_$]+,query:[A-Za-z0-9_$]+,onQueryChange:[A-Za-z0-9_$]+\}\)\{',
         pec_win,
@@ -736,7 +736,7 @@ def inject_mobile_settings_search(content):
         return content, False
     pec_fn = pec_matches[-1]
 
-    # Add optional mobile prop to PEc so mobile Settings uses bg-background, px-4 alignment, and touch sizing.
+    # Add optional mobile prop so mobile Settings uses bg-background, px-4 alignment, and touch sizing.
     content, n_pec_sig = re.subn(
         rf'(function {re.escape(pec_fn)}\(\{{screens:[A-Za-z0-9_$]+,query:[A-Za-z0-9_$]+,onQueryChange:[A-Za-z0-9_$]+)(\}}\)\{{)',
         r'\1,mobile:_agMob\2',
@@ -754,11 +754,18 @@ def inject_mobile_settings_search(content):
             'className:_agMob?"agy-field focus-within-ring relative flex items-center h-9 rounded-lg bg-muted border border-border":"agy-field focus-within-ring relative flex items-center h-8 rounded-lg bg-sidebar-muted border border-border"',
             1,
         )
-        content = content.replace(
-            'Sj("mx-2 px-2 py-1 rounded-lg cursor-pointer flex flex-col scroll-mt-14",',
-            'Sj(_agMob?"mx-4 px-3 py-2 rounded-lg cursor-pointer flex flex-col scroll-mt-14":"mx-2 px-2 py-1 rounded-lg cursor-pointer flex flex-col scroll-mt-14",',
-            1,
-        )
+        _row_cls = '"mx-2 px-2 py-1 rounded-lg cursor-pointer flex flex-col scroll-mt-14",'
+        _row_idx = content.find(_row_cls)
+        if _row_idx != -1:
+            _row_win = content[max(0, _row_idx - 32):_row_idx + len(_row_cls)]
+            _row_new, _rn = re.subn(
+                r'([A-Za-z0-9_$]+)\("mx-2 px-2 py-1 rounded-lg cursor-pointer flex flex-col scroll-mt-14",',
+                r'\1(_agMob?"mx-4 px-3 py-2 rounded-lg cursor-pointer flex flex-col scroll-mt-14":"mx-2 px-2 py-1 rounded-lg cursor-pointer flex flex-col scroll-mt-14",',
+                _row_win,
+                count=1,
+            )
+            if _rn:
+                content = content[:max(0, _row_idx - 32)] + _row_new + content[_row_idx + len(_row_cls):]
 
     uac_idx = content.find('text:"Settings"')
     if uac_idx == -1:
