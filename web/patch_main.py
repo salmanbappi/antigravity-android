@@ -647,15 +647,19 @@ def expose_android_features(content):
     """Enable standalone-compatible features gated away from Web / Web.Mobile."""
     changed = False
 
-    # 1. Gemini API Keys (Settings > Models & Usage > API Keys): enable for Web/Mobile.
-    content, n = re.subn(
-        r'geminiApiKeys:\{feature:\{enabled:!1\}(?:,\s*applyAll:\[\{runtimeGating:\{host:\[[A-Za-z0-9_$]+\.Electron\]\},feature:\{enabled:!0\}\}\])?\}',
+    # 1. Gemini API Keys (Settings > Models & Usage > API Keys): allow Web/Web.Mobile alongside Electron.
+    content, n_gated = re.subn(
+        r'(geminiApiKeys:\{feature:\{enabled:!1\},\s*applyAll:\[\{runtimeGating:\{host:\[([A-Za-z0-9_$]+)\.Electron)\]\}(,feature:\{enabled:!0\}\}\])',
+        r'\1,\2.Web,\2.Web.Mobile]}\3',
+        content,
+    )
+    content, n_plain = re.subn(
+        r'geminiApiKeys:\{feature:\{enabled:!1\}\}',
         'geminiApiKeys:{feature:{enabled:!0}}',
         content,
-        count=1,
     )
-    if n:
-        print("[web-patch] Exposed geminiApiKeys feature for Web/Mobile")
+    if n_gated or n_plain:
+        print(f"[web-patch] Exposed geminiApiKeys feature for Web/Mobile (gated={n_gated}, plain={n_plain})")
         changed = True
 
     # 2. Wire Android relaunchApp bridge fallback in API Keys Relaunch button.
