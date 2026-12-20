@@ -107,6 +107,7 @@ public final class CoreProcessSupervisor {
                     CoreLogWriter.closeQuietly(errLog);
                     errLog = null;
                     int code = ProcessUtils.exitCode(proc);
+                CoreReadyProbe.resetSessionCert();
                     if (CoreRuntimeState.lastError == null) {
                         CoreRuntimeState.lastError =
                                 "core did not become ready within " + CoreReadyProbe.READY_TIMEOUT_MS + "ms"
@@ -159,6 +160,7 @@ public final class CoreProcessSupervisor {
                 errLog = null;
 
                 int code = ProcessUtils.exitCode(proc);
+                CoreReadyProbe.resetSessionCert();
                 if (System.currentTimeMillis() - readyAt >= CoreRestartPolicy.SUSTAINED_READY_MS) {
                     attempt = 0;
                 }
@@ -216,6 +218,7 @@ public final class CoreProcessSupervisor {
             }
             if (!ProcessUtils.isAlive(proc)) {
                 int code = ProcessUtils.exitCode(proc);
+                CoreReadyProbe.resetSessionCert();
                 ProcessUtils.sleep(200);
                 String lastLogs = getLastLinesFromLog(appContext.getFilesDir(), 10);
                 CoreRuntimeState.lastError = "core process exited before it became ready (exit code " + code + ")"
@@ -225,6 +228,10 @@ public final class CoreProcessSupervisor {
                 return false;
             }
             if (CoreReadyProbe.probeOnce(appContext, port)) {
+                if (!ProcessUtils.isAlive(proc)) {
+                    CoreReadyProbe.resetSessionCert();
+                    return false;
+                }
                 CoreRuntimeState.serverUrl = CoreUrl.startUrl(port, csrf);
                 CoreRuntimeState.lastError = null;
                 CoreRuntimeState.restarting = false;
@@ -289,6 +296,7 @@ public final class CoreProcessSupervisor {
     }
 
     private static void destroy(Process proc) {
+        CoreReadyProbe.resetSessionCert();
         if (proc != null) {
             try {
                 proc.destroy();

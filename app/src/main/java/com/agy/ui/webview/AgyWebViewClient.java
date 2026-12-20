@@ -145,7 +145,13 @@ public final class AgyWebViewClient extends WebViewClient {
         if (rawUrl != null) {
             try {
                 Uri uri = Uri.parse(rawUrl);
-                if (TrustedCoreOrigin.matches(uri, bridge.getEnginePort())
+                String scheme = uri.getScheme();
+                boolean isCoreTls = TrustedCoreOrigin.matches(uri, bridge.getEnginePort())
+                        || ("wss".equalsIgnoreCase(scheme)
+                        && "127.0.0.1".equals(uri.getHost())
+                        && uri.getUserInfo() == null
+                        && uri.getPort() == bridge.getEnginePort());
+                if (isCoreTls
                         && com.agy.core.CoreReadyProbe.matchesCert(context, error.getCertificate())) {
                     handler.proceed();
                     return;

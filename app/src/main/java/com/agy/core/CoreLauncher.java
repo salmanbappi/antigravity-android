@@ -64,6 +64,8 @@ public final class CoreLauncher {
     }
 
     public static Process launch(RuntimeManager runtime, File filesDir) throws IOException {
+        // Reset any previous per-boot loopback cert pin before spawning a new core.
+        CoreReadyProbe.resetSessionCert();
         // Pre-flight: kill any zombie/orphan core instances to release the fixed loopback port
         killOrphanCoreProcesses();
 
