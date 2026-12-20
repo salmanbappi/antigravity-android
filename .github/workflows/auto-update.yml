@@ -133,6 +133,18 @@ jobs:
           sha256sum antigravity.apk antigravity-region-bypass.apk > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
+      - name: Upload Pristine Archive to core-cache Release
+        if: steps.check.outputs.needs_update == 'true' && steps.apply.outputs.apply_rc == '0' && steps.tests.outputs.tests_ok == 'true' && github.event.inputs.dry_run != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BUILD_TAG="${{ steps.check.outputs.upstream_build_tag }}"
+          ASSET="/tmp/language_server-${BUILD_TAG}.tar.gz"
+          cp modules/core/pristine/language_server.tar.gz "$ASSET"
+          gh release view core-cache >/dev/null 2>&1 || gh release create core-cache --prerelease --latest=false --title "Core Binary Cache (Internal)" --notes "Immutable pristine language_server archives referenced by modules/core/core.lock.json." --target main
+          gh release upload core-cache "$ASSET" --clobber
+          rm -f "$ASSET"
+
       - name: Commit & Push Update to Main
         if: steps.check.outputs.needs_update == 'true' && steps.apply.outputs.apply_rc == '0' && steps.tests.outputs.tests_ok == 'true' && github.event.inputs.dry_run != 'true'
         run: |

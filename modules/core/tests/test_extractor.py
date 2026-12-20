@@ -10,8 +10,10 @@ import shutil
 
 TESTS_DIR = os.path.dirname(os.path.abspath(__file__))
 MODULE_ROOT = os.path.dirname(TESTS_DIR)
+sys.path.insert(0, MODULE_ROOT)
 sys.path.insert(0, os.path.join(MODULE_ROOT, "unpack"))
 
+import fetch_core
 import archive_detector
 import extractor
 import permissions
@@ -19,7 +21,9 @@ import permissions
 class TestCoreExtractor(unittest.TestCase):
     def setUp(self):
         self.tmp_dir = tempfile.mkdtemp()
-        self.archive_path = os.path.join(MODULE_ROOT, "pristine", "language_server.tar.gz")
+        self.archive_path = fetch_core.ensure_pristine_archive(
+            os.path.join(MODULE_ROOT, "pristine", "language_server.tar.gz"), quiet=True
+        )
 
     def tearDown(self):
         shutil.rmtree(self.tmp_dir, ignore_errors=True)

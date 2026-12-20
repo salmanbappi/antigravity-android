@@ -12,8 +12,10 @@ TESTS_DIR = os.path.dirname(os.path.abspath(__file__))
 PATCHES_ROOT = os.path.dirname(TESTS_DIR)
 MODULES_ROOT = os.path.dirname(PATCHES_ROOT)
 sys.path.insert(0, PATCHES_ROOT)
+sys.path.insert(0, os.path.join(MODULES_ROOT, "core"))
 sys.path.insert(0, os.path.join(MODULES_ROOT, "core", "unpack"))
 
+import fetch_core
 import pipeline
 import extractor
 
@@ -23,7 +25,9 @@ EXPECTED_NO_GATES_SHA = "876dd53210b0e2ea7cee8365fa370a03980ef4f758832d9d6aef3be
 class TestFullPipeline(unittest.TestCase):
     def setUp(self):
         self.tmp_dir = tempfile.mkdtemp()
-        self.archive_path = os.path.join(MODULES_ROOT, "core", "pristine", "language_server.tar.gz")
+        self.archive_path = fetch_core.ensure_pristine_archive(
+            os.path.join(MODULES_ROOT, "core", "pristine", "language_server.tar.gz"), quiet=True
+        )
         self.staged_bin = os.path.join(self.tmp_dir, "language_server")
         extractor.extract_core(self.archive_path, self.staged_bin)
 

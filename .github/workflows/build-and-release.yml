@@ -97,6 +97,9 @@ jobs:
             export AGY_HOME="$PWD/vendor"
           fi
 
+          # 5. Fetch & SHA-256-verify pristine language_server archive from core-cache release
+          python3 modules/core/fetch_core.py
+
       - name: Build Standard Release APK (dist/antigravity.apk)
         run: |
           bash build.sh

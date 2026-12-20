@@ -100,7 +100,7 @@ stateDiagram-v2
 ```
 
 ### Phase Details
-1. **Preparation (`prepare_runtime.py`):** Verifies cached patched core SHA-256; on miss extracts `modules/core/pristine/language_server.tar.gz`, patches via `modules/patches/pipeline.py`, assembles `bin/`, `lib/`, `certs/`, `seed/`, `etc/`, and verifies `manifest.json`.
+1. **Preparation (`prepare_runtime.py`):** Verifies cached patched core SHA-256; on miss ensures `modules/core/pristine/language_server.tar.gz` via `modules/core/fetch_core.py` (`core.lock.json` -> `core-cache` Release asset -> upstream fallback), patches via `modules/patches/pipeline.py`, assembles `bin/`, `lib/`, `certs/`, `seed/`, `etc/`, and verifies `manifest.json`.
 2. **Pre-flight (`start_core.sh`):** Verifies non-`noexec` internal storage, blocks reserved ports `45157`/`45158`, and clears stale zombie core processes holding test port `45159`.
 3. **Spawning (`start_core.sh`):** Invokes glibc `$LOADER --library-path "$RT/lib" [--preload "$LSE_COMPAT"] "$CORE"` inside its own process group (`set -m`) writing stdout/stderr into a named FIFO read asynchronously by `stream_splitter.py`, saving `standalone.pid`, `standalone.splitter_pid`, `standalone.pgid`, and `standalone.json`.
 4. **Probing (`probe_server.py`):** Polls `127.0.0.1:45159` while calling `os.kill(target_pid, 0)` each iteration to fail immediately if `language_server` exits early.

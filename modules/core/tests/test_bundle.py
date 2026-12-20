@@ -10,10 +10,12 @@ import shutil
 
 TESTS_DIR = os.path.dirname(os.path.abspath(__file__))
 MODULE_ROOT = os.path.dirname(TESTS_DIR)
+sys.path.insert(0, MODULE_ROOT)
 sys.path.insert(0, os.path.join(MODULE_ROOT, "bundle"))
 sys.path.insert(0, os.path.join(MODULE_ROOT, "unpack"))
 sys.path.insert(0, os.path.join(MODULE_ROOT, "manifest"))
 
+import fetch_core
 import assemble
 import extractor
 import manifest_verifier
@@ -21,7 +23,9 @@ import manifest_verifier
 class TestBundle(unittest.TestCase):
     def setUp(self):
         self.tmp_dir = tempfile.mkdtemp()
-        self.archive_path = os.path.join(MODULE_ROOT, "pristine", "language_server.tar.gz")
+        self.archive_path = fetch_core.ensure_pristine_archive(
+            os.path.join(MODULE_ROOT, "pristine", "language_server.tar.gz"), quiet=True
+        )
 
     def tearDown(self):
         shutil.rmtree(self.tmp_dir, ignore_errors=True)

@@ -9,11 +9,13 @@ import tempfile
 
 RUNNER_DIR = os.path.dirname(os.path.abspath(__file__))
 MODULES_DIR = os.path.dirname(RUNNER_DIR)
+sys.path.insert(0, os.path.join(MODULES_DIR, "core"))
 sys.path.insert(0, os.path.join(MODULES_DIR, "core", "unpack"))
 sys.path.insert(0, os.path.join(MODULES_DIR, "core", "bundle"))
 sys.path.insert(0, os.path.join(MODULES_DIR, "core", "manifest"))
 sys.path.insert(0, os.path.join(MODULES_DIR, "patches"))
 
+import fetch_core
 import extractor
 import assemble
 import manifest_verifier
@@ -59,8 +61,9 @@ def prepare(dest_runtime_dir: str = DEFAULT_DEST, no_bypass: bool = False) -> bo
                 print(f"\n[!] Cached core SHA mismatch ({hasher.hexdigest()[:8]} != {target_sha[:8]}); re-patching...")
 
         if not cache_valid:
-            # 1. Extract pristine core to temporary staging area
-            print("\n[1/4] Extracting pristine core archive...")
+            # 1. Ensure pristine archive is cached locally & SHA-256 verified, then extract
+            print("\n[1/4] Ensuring & extracting pristine core archive...")
+            fetch_core.ensure_pristine_archive(archive_path)
             extractor.extract_core(archive_path, staged_bin)
             print(f"  [OK] Extracted: {os.path.getsize(staged_bin):,} bytes")
 

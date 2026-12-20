@@ -279,13 +279,39 @@ def update_metadata_files(
     raw_size: int,
     final_sha_full: str,
     final_sha_nogates: str,
+    upstream_url: str = "",
 ) -> None:
-    """Update all version specs, checksums, test expectations, and release docs."""
+    """Update all version specs, core.lock.json, checksums, test expectations, and release docs."""
     update_app_version_files(root, app_ver, app_code, core_ver=core_ver, build_tag=build_tag)
 
     ver_env = os.path.join(root, "modules", "core", "spec", "version.env")
     replace_regex_once(ver_env, r"^CORE_VERSION=.*$", f"CORE_VERSION={core_ver}", re.M)
     replace_regex_once(ver_env, r"^CORE_BUILD_TAG=.*$", f"CORE_BUILD_TAG={build_tag}", re.M)
+
+    pristine_tar = os.path.join(root, "modules", "core", "pristine", "language_server.tar.gz")
+    archive_size = os.path.getsize(pristine_tar) if os.path.isfile(pristine_tar) else 0
+    cache_asset = f"language_server-{build_tag}.tar.gz"
+    cache_url = f"https://github.com/salmanbappi/antigravity-android/releases/download/core-cache/{cache_asset}"
+    lock_path = os.path.join(root, "modules", "core", "core.lock.json")
+    with open(lock_path, "w", encoding="utf-8") as f:
+        json.dump(
+            {
+                "version": core_ver,
+                "build_tag": build_tag,
+                "release_cache_tag": "core-cache",
+                "release_cache_asset": cache_asset,
+                "release_cache_url": cache_url,
+                "upstream_url": upstream_url or (
+                    f"https://storage.googleapis.com/antigravity-public/antigravity-hub/"
+                    f"{build_tag}/linux-arm/Antigravity.tar.gz"
+                ),
+                "archive": {"filename": "language_server.tar.gz", "sha256": archive_sha, "size": archive_size},
+                "binary": {"filename": "language_server", "sha256": raw_sha, "size": raw_size},
+            },
+            f,
+            indent=2,
+        )
+        f.write("\n")
 
     checksums_path = os.path.join(root, "modules", "core", "spec", "checksums.json")
     with open(checksums_path, "w", encoding="utf-8") as f:
@@ -298,16 +324,6 @@ def update_metadata_files(
             indent=2,
         )
         f.write("\n")
-
-    for py_path in (
-        os.path.join(root, "modules", "core", "tests", "test_elf_validator.py"),
-        os.path.join(root, "modules", "core", "validate", "verify_pipeline.py"),
-    ):
-        replace_regex_once(
-            py_path,
-            r'expected_archive_sha = "[0-9a-f]{64}"',
-            f'expected_archive_sha = "{archive_sha}"',
-        )
 
     test_full = os.path.join(root, "modules", "patches", "tests", "test_full_pipeline.py")
     replace_regex_once(
@@ -519,7 +535,23 @@ def cmd_apply(args: argparse.Namespace) -> int:
             raw_size=raw_size,
             final_sha_full=sha_full,
             final_sha_nogates=sha_ng,
+            upstream_url=up_url if not args.tarball else "",
         )
+        if not getattr(args, "no_upload_cache", False) and shutil.which("gh"):
+            cache_asset = f"language_server-{up_tag}.tar.gz"
+            with tempfile.TemporaryDirectory(prefix="agy_cache_upload_") as u_tmp:
+                staged_asset = os.path.join(u_tmp, cache_asset)
+                shutil.copyfile(pristine_tar, staged_asset)
+                up_res = subprocess.run(
+                    ["gh", "release", "upload", "core-cache", staged_asset, "--clobber"],
+                    cwd=PROJECT_ROOT,
+                    capture_output=True,
+                    text=True,
+                )
+                if up_res.returncode == 0:
+                    print(f"[auto-update] Uploaded {cache_asset} to core-cache release")
+                else:
+                    print(f"[auto-update] warning: core-cache upload skipped/failed: {up_res.stderr.strip()}", file=sys.stderr)
         summary["status"] = "ok"
         summary["archive_sha256"] = archive_sha
         summary["binary_sha256"] = raw_sha
@@ -567,6 +599,7 @@ def main() -> int:
     p_apply.add_argument("--upstream-version", default="", help="Override version when using --tarball")
     p_apply.add_argument("--upstream-build-id", default="", help="Override build id when using --tarball")
     p_apply.add_argument("--summary-out", default="", help="Write JSON summary to file")
+    p_apply.add_argument("--no-upload-cache", action="store_true", help="Skip uploading pristine archive to core-cache release")
 
     p_bump = sub.add_parser("bump", help="Increment 4th app revision (<CORE_VERSION>.<APP_REV>)")
     p_bump.add_argument("part", nargs="?", default="rev", choices=["rev", "patch", "minor", "major"], help="Optional legacy arg (increments app revision)")

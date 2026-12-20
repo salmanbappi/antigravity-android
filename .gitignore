@@ -12,7 +12,7 @@ cache/
 *.tar.xz
 *.bin
 *.idsig
-!modules/core/pristine/language_server.tar.gz
+modules/core/pristine/*.tar.*
 !env/bootstrap/bootstrap.tar.gz
 !env/bootstrap/bootstrap-arm.tar.gz
 web.old_backup/

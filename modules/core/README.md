@@ -25,8 +25,9 @@ modules/core/
 │   ├── checksums.json          # Reference SHA-256 digests and sizes
 │   ├── glibc_deps.list         # Required glibc shared libraries
 │   └── shims.list              # Installed shim binaries/symlinks
-├── pristine/                   # Unmodified upstream core archive
-│   └── language_server.tar.gz  # Pristine aarch64 language_server (~181 MB unpacked)
+├── core.lock.json              # Locked upstream/core-cache URLs & SHA-256 hashes
+├── fetch_core.py               # Fetches & verifies pristine archive (cache -> core-cache -> upstream)
+├── pristine/                   # Local ignored cache (language_server.tar.gz, not tracked in Git)
 ├── unpack/                     # Archive detection, extraction & chmod helpers
 │   ├── archive_detector.py     # Detects tar_gz, elf, or unknown
 │   ├── extractor.py            # Extracts core binary from tar.gz or raw ELF

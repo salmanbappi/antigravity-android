@@ -14,11 +14,13 @@ import tempfile
 import shutil
 
 CORE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, CORE_DIR)
 sys.path.insert(0, os.path.join(CORE_DIR, "unpack"))
 sys.path.insert(0, os.path.join(CORE_DIR, "validate"))
 sys.path.insert(0, os.path.join(CORE_DIR, "manifest"))
 sys.path.insert(0, os.path.join(CORE_DIR, "bundle"))
 
+import fetch_core
 import archive_detector
 import extractor
 import elf_header
@@ -36,9 +38,9 @@ def run_pipeline():
     # 1. Check specs
     print("\n[Step 1/5] Verifying Core Specs and Archive Hash...")
     archive_path = os.path.join(CORE_DIR, "pristine", "language_server.tar.gz")
-    assert os.path.isfile(archive_path), f"Missing archive: {archive_path}"
-    
-    expected_archive_sha = "b3a9974f305bc0cf864504210731a2003a43adba544e7d38deed5e2a9b21d1bd"
+    fetch_core.ensure_pristine_archive(archive_path)
+    lock = fetch_core.load_lock()
+    expected_archive_sha = lock["archive"]["sha256"]
     checksum_checker.verify_checksum(archive_path, expected_archive_sha)
     print("  [OK] Pristine archive SHA-256 match confirmed.")
 
