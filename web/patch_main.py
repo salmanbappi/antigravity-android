@@ -86,9 +86,9 @@ def patch_main(file_path):
             print("[web-patch] Patched audioWorklet addModule to use Blob URL fallback")
             modified = True
 
-    # Ensure any pre-existing setDesktopMode(v) call passes the native bridge token.
+    # Ensure any pre-existing setDesktopMode(v) call routes through the private bridge closure.
     legacy_desktop_call = "if(window.Android&&typeof window.Android.setDesktopMode==='function')window.Android.setDesktopMode(v)"
-    tokenized_desktop_call = "if(window.Android&&typeof window.Android.setDesktopMode==='function')window.Android.setDesktopMode(window.__AG_NATIVE_BRIDGE_TOKEN__||'',v)"
+    tokenized_desktop_call = "if(typeof window.__agCallNative__==='function')window.__agCallNative__('setDesktopMode',v)"
     if legacy_desktop_call in content:
         content = content.replace(legacy_desktop_call, tokenized_desktop_call)
         print("[web-patch] Upgraded legacy setDesktopMode(v) call to include bridge token")
@@ -213,13 +213,13 @@ def inject_desktop_mode(content):
         "var s=localStorage.getItem('ag_desktop_mode');return s===null?!1:s==='true'}catch(_){return !1}});"
         f"var onDesktopToggle=(0,{react_id}.useCallback)(v=>{{"
         "setIsDesktop(v);try{localStorage.setItem('ag_desktop_mode',String(v));"
-        "if(window.Android&&typeof window.Android.setDesktopMode==='function')window.Android.setDesktopMode(window.__AG_NATIVE_BRIDGE_TOKEN__||'',v)}catch(_){}},[]);"
+        "if(typeof window.__agCallNative__==='function')window.__agCallNative__('setDesktopMode',v)}catch(_){}},[]);"
         f"var [textZoom,setTextZoom]=(0,{react_id}.useState)(()=>{{"
         "try{if(window.Android&&typeof window.Android.getTextZoom==='function')return window.Android.getTextZoom();"
         "var s=localStorage.getItem('ag_text_zoom');return s===null?100:Number(s)||100}catch(_){return 100}});"
         f"var onTextZoomChange=(0,{react_id}.useCallback)(e=>{{"
         "var v=Number(e&&e.target?e.target.value:e)||100;setTextZoom(v);try{localStorage.setItem('ag_text_zoom',String(v));"
-        "if(window.Android&&typeof window.Android.setTextZoom==='function')window.Android.setTextZoom(window.__AG_NATIVE_BRIDGE_TOKEN__||'',v)}catch(_){}},[]);"
+        "if(typeof window.__agCallNative__==='function')window.__agCallNative__('setTextZoom',v)}catch(_){}},[]);"
     )
 
     # Detect switch and setting item components
@@ -704,7 +704,7 @@ def expose_android_features(content):
     if "window.Android.relaunchApp" not in content:
         content, n = re.subn(
             r'(function [A-Za-z0-9_$]+\(\{isActive:[A-Za-z0-9_$]+,flushDraftRef:[A-Za-z0-9_$]+\}\)\{[^;]{0,200}?=)([A-Za-z0-9_$]+)\(\)\.get\("electronNativeFeature"\)\?\.relaunchApp',
-            r'\1\2().get("electronNativeFeature")?.relaunchApp??(typeof window!=="undefined"&&window.Android&&typeof window.Android.relaunchApp==="function"?()=>window.Android.relaunchApp(window.__AG_NATIVE_BRIDGE_TOKEN__||""):void 0)',
+            r'\1\2().get("electronNativeFeature")?.relaunchApp??(typeof window!=="undefined"&&typeof window.__agCallNative__==="function"?()=>window.__agCallNative__("relaunchApp"):void 0)',
             content,
             count=1,
         )

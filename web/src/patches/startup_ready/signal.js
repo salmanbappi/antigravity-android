@@ -17,8 +17,8 @@ function signal(reason) {
   state.signalled = true;
   try {
     console.log('[AGY Startup] UI Ready triggered via: ' + (reason || 'unknown'));
-    if (global.Android && typeof global.Android.onUiReady === 'function') {
-      global.Android.onUiReady(global.__AG_NATIVE_BRIDGE_TOKEN__);
+    if (typeof global.__agCallNative__ === 'function') {
+      global.__agCallNative__('onUiReady');
     }
   } catch (e) {
     console.warn('[AGY Startup] Android.onUiReady error:', e);

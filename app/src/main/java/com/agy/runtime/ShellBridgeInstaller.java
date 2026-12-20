@@ -35,10 +35,10 @@ public final class ShellBridgeInstaller {
     /** Records which prefix the bulk bridges were generated for. Bump when the
      *  bridge script format changes so a warm launch regenerates them once. */
     private static final String BRIDGE_MARKER = ".agy-bridges";
-    private static final int BRIDGE_FORMAT = 8;
+    private static final int BRIDGE_FORMAT = 9;
 
     private static final String[] PRIVILEGE_SHIMS = {
-            "rish", "su", "sudo", "agy-root", "agy-sys"
+            "rish", "su", "sudo", "agy-root", "agy-sys", "agy-exec-clean"
     };
 
     private ShellBridgeInstaller() {
@@ -64,6 +64,9 @@ public final class ShellBridgeInstaller {
             writeScript(sh, "#!/system/bin/sh\n# AGY fallback shell\nexec /system/bin/sh \"$@\"\n");
         }
         writeNodeBridge(new File(bin, "node"), context);
+        File prefix = context != null ? EnvInstaller.prefix(context) : null;
+        String appId = context != null ? context.getPackageName() : "com.agy";
+        writeExecCleanShim(new File(bin, "agy-exec-clean"), prefix, appId);
         writeTorchShims(bin, context);
     }
 
@@ -132,6 +135,7 @@ public final class ShellBridgeInstaller {
             return;
         }
         String appId = rm.appContext().getPackageName();
+        writeExecCleanShim(new File(bin, "agy-exec-clean"), prefix, appId);
         writeBridge(new File(bin, "bash"), prefix, "bash", appId);
         writeBridge(new File(bin, "sh"), prefix, "bash", appId);
         // Remove stale privilege-tool bridges so PATH resolves directly to $PREFIX/bin
@@ -220,6 +224,69 @@ public final class ShellBridgeInstaller {
     }
 
     /**
+     * Writes {@code runtime/bin/agy-exec-clean}, the glibc-to-Bionic child-spawn
+     * trampoline. Scrubs glibc linker variables ({@code LD_PRELOAD},
+     * {@code LD_LIBRARY_PATH}, {@code GCONV_PATH}, {@code GLIBC_TUNABLES}), restores
+     * a clean Bionic environment, and applies best-effort {@code nice -n 10} and
+     * {@code ionice -c 2 -n 6} throttling without ever failing execution if either
+     * utility is missing or returns {@code EPERM}.
+     */
+    private static void writeExecCleanShim(File shim, File prefix, String appId) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("#!/system/bin/sh\n");
+        sb.append("# AGY glibc->Bionic clean exec trampoline with best-effort nice/ionice.\n");
+        sb.append("if [ \"$#\" -eq 0 ]; then\n");
+        sb.append("  echo \"usage: agy-exec-clean <command> [args...]\" >&2\n");
+        sb.append("  exit 64\n");
+        sb.append("fi\n");
+        sb.append("unset LD_PRELOAD LD_LIBRARY_PATH GCONV_PATH GLIBC_TUNABLES\n");
+        if (prefix != null) {
+            sb.append("PREFIX=").append(ShellQuote.quote(prefix.getAbsolutePath())).append('\n');
+        } else {
+            sb.append("PREFIX=\"${PREFIX:-$(dirname \"$0\")/../../usr}\"\n");
+        }
+        sb.append("AGY_APPLICATION_ID=").append(ShellQuote.quote(appId != null ? appId : "com.agy")).append('\n');
+        sb.append("export PREFIX AGY_APPLICATION_ID\n");
+        sb.append("export _AGY_EXEC_CLEAN=1\n");
+        sb.append("export LD_LIBRARY_PATH=\"$PREFIX/lib\"\n");
+        sb.append("export PATH=\"$PREFIX/bin:/system/bin\"\n");
+        sb.append("export GODEBUG=\"netdns=cgo\"\n");
+        sb.append("export TERM=\"xterm-256color\"\n");
+        sb.append("export TERMINFO=\"$PREFIX/share/terminfo\"\n");
+        sb.append("export OPENSSL_CONF=\"$PREFIX/etc/tls/openssl.cnf\"\n");
+        appendTlsEnv(sb);
+        sb.append("export GIT_CONFIG_NOSYSTEM=1\n");
+        sb.append("export GIT_ATTR_NOSYSTEM=1\n");
+        sb.append("export GIT_TEMPLATE_DIR=\"$PREFIX/share/git-core/templates\"\n");
+        sb.append("export GIT_EXEC_PATH=\"$PREFIX/libexec/git-core\"\n");
+        sb.append("export PAGER=\"cat\"\n");
+        sb.append("_agy_prio_cache=\"${TMPDIR:-$PREFIX/tmp}/.agy-exec-prio\"\n");
+        sb.append("_agy_use_nice=0\n");
+        sb.append("_agy_use_ionice=0\n");
+        sb.append("if [ -r \"$_agy_prio_cache\" ]; then\n");
+        sb.append("  read -r _agy_use_nice _agy_use_ionice < \"$_agy_prio_cache\" 2>/dev/null || true\n");
+        sb.append("else\n");
+        sb.append("  if command -v nice >/dev/null 2>&1 && nice -n 10 true >/dev/null 2>&1; then _agy_use_nice=1; fi\n");
+        sb.append("  if command -v ionice >/dev/null 2>&1 && ionice -c 2 -n 6 true >/dev/null 2>&1; then _agy_use_ionice=1; fi\n");
+        sb.append("  mkdir -p \"${TMPDIR:-$PREFIX/tmp}\" 2>/dev/null || true\n");
+        sb.append("  printf '%s %s\\n' \"$_agy_use_nice\" \"$_agy_use_ionice\" > \"$_agy_prio_cache\" 2>/dev/null || true\n");
+        sb.append("fi\n");
+        sb.append("if [ \"$_agy_use_nice\" = 1 ] && [ \"$_agy_use_ionice\" = 1 ]; then\n");
+        sb.append("  unset _agy_prio_cache _agy_use_nice _agy_use_ionice\n");
+        sb.append("  exec nice -n 10 ionice -c 2 -n 6 \"$@\"\n");
+        sb.append("elif [ \"$_agy_use_nice\" = 1 ]; then\n");
+        sb.append("  unset _agy_prio_cache _agy_use_nice _agy_use_ionice\n");
+        sb.append("  exec nice -n 10 \"$@\"\n");
+        sb.append("elif [ \"$_agy_use_ionice\" = 1 ]; then\n");
+        sb.append("  unset _agy_prio_cache _agy_use_nice _agy_use_ionice\n");
+        sb.append("  exec ionice -c 2 -n 6 \"$@\"\n");
+        sb.append("fi\n");
+        sb.append("unset _agy_prio_cache _agy_use_nice _agy_use_ionice\n");
+        sb.append("exec \"$@\"\n");
+        writeScript(shim, sb.toString());
+    }
+
+    /**
      * Writes the AGY URL opener shim. It prints markers for the core stdout
      * reader and sends one signature-protected internal broadcast as a shell-side fallback.
      */
@@ -231,6 +298,7 @@ public final class ShellBridgeInstaller {
         sb.append("# AGY URL opener shim (xdg-open / open / sensible-browser).\n");
         sb.append("unset LD_PRELOAD\n");
         sb.append("unset LD_LIBRARY_PATH\n");
+        sb.append("unset GCONV_PATH GLIBC_TUNABLES\n");
         sb.append("URL=\"$1\"\n");
         sb.append("[ -z \"$URL\" ] && URL=\"$2\"\n");
         sb.append("[ -z \"$URL\" ] && exit 0\n");
@@ -262,7 +330,7 @@ public final class ShellBridgeInstaller {
         }
         sb.append("AGY_APPLICATION_ID=").append(ShellQuote.quote(appId)).append('\n');
         sb.append("export PREFIX AGY_APPLICATION_ID\n");
-        sb.append("unset LD_PRELOAD\n");
+        sb.append("unset LD_PRELOAD GCONV_PATH GLIBC_TUNABLES\n");
         sb.append("export LD_LIBRARY_PATH=\"$PREFIX/lib\"\n");
         sb.append("export PATH=\"$PREFIX/bin:/system/bin\"\n");
         sb.append("export GODEBUG=\"netdns=cgo\"\n");
@@ -341,7 +409,7 @@ public final class ShellBridgeInstaller {
         sb.append("PREFIX=").append(p).append('\n');
         sb.append("AGY_APPLICATION_ID=").append(ShellQuote.quote(appId)).append('\n');
         sb.append("export PREFIX AGY_APPLICATION_ID\n");
-        sb.append("unset LD_PRELOAD\n");
+        sb.append("unset LD_PRELOAD GCONV_PATH GLIBC_TUNABLES\n");
         sb.append("export LD_LIBRARY_PATH=\"$PREFIX/lib\"\n");
         sb.append("export PATH=\"$PREFIX/bin:/system/bin\"\n");
         sb.append("export GODEBUG=\"netdns=cgo\"\n");
@@ -392,6 +460,11 @@ public final class ShellBridgeInstaller {
             sb.append("unset _agy_secrets\n");
         }
         sb.append("if [ -x \"$PREFIX/bin/").append(target).append("\" ]; then\n");
+        if ("bash".equals(target) || "sh".equals(target)) {
+            sb.append("  if [ -z \"${_AGY_EXEC_CLEAN:-}\" ] && [ -x \"$(dirname \"$0\")/agy-exec-clean\" ]; then\n");
+            sb.append("    exec \"$(dirname \"$0\")/agy-exec-clean\" \"$PREFIX/bin/").append(target).append("\" \"$@\"\n");
+            sb.append("  fi\n");
+        }
         sb.append("  exec \"$PREFIX/bin/").append(target).append("\" \"$@\"\n");
         sb.append("else\n");
         sb.append("  exec /system/bin/sh \"$@\"\n");

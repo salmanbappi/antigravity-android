@@ -142,23 +142,22 @@ if (!global.__AG_CLIPBOARD_IMAGE_PASTE__) {
         try { plain = cd.getData('text/plain') || ''; } catch (ignored) {}
         if (plain.length > 0) return;
       }
-      var token = global.__AG_NATIVE_BRIDGE_TOKEN__;
       var bridge = global.Android || global.AndroidBridge;
-      if (!token || !bridge) return;
+      if (!bridge || typeof global.__agCallNative__ !== 'function') return;
 
       if (typeof bridge.hasClipboardImage === 'function'
           && typeof bridge.requestClipboardImagePaste === 'function') {
-        if (!bridge.hasClipboardImage(String(token))) return;
+        if (!global.__agCallNative__('hasClipboardImage')) return;
         e.preventDefault();
         if (typeof e.stopImmediatePropagation === 'function') {
           e.stopImmediatePropagation();
         }
-        bridge.requestClipboardImagePaste(String(token));
+        global.__agCallNative__('requestClipboardImagePaste');
         return;
       }
 
       if (typeof bridge.readClipboardImage !== 'function') return;
-      var raw = bridge.readClipboardImage(String(token));
+      var raw = global.__agCallNative__('readClipboardImage');
       if (!raw) return;
       var parsed;
       try {

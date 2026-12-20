@@ -975,7 +975,7 @@ function createHarness(opts) {
       bridgeCalls.fetch.push({ url, init });
       return Promise.resolve({ ok: true, status: 200 });
     },
-    __AG_NATIVE_BRIDGE_TOKEN__: 'bridge-secret-tok',
+    __agCallNative__(m, ...args) { return androidBridge[m]('bridge-secret-tok', ...args); },
     Android: androidBridge,
     setTimeout(fn, ms) {
       const id = ++timerSeq;
@@ -1396,7 +1396,7 @@ const richCalls = [];
 const settingsCalls = [];
 const sandbox = {
   console,
-  __AG_NATIVE_BRIDGE_TOKEN__: 'notify-tok',
+  __agCallNative__(m, ...args) { return sandbox.Android[m]('notify-tok', ...args); },
   Android: {
     isInForeground: () => inForeground,
     notifyAgentEventRich: (tok, type, title, body, convId, notifId, silent) => {
@@ -1662,7 +1662,7 @@ assert.deepStrictEqual(settingsCalls, ['notify-tok'], 'openSystemPreferences mus
     clearTimeout: fakeClearTimeout,
     setInterval: fakeSetInterval,
     clearInterval: fakeClearInterval,
-    __AG_NATIVE_BRIDGE_TOKEN__: 'bg-tok',
+    __agCallNative__(m, ...args) { return bgSandbox.Android[m]('bg-tok', ...args); },
     __AG_HOST_IN_FOREGROUND__: false,
     Android: {
       isInForeground: () => bgFg,
@@ -1878,7 +1878,7 @@ const deleteCalls = [];
 const sandbox = {
   console,
   document: mockDocument,
-  __AG_NATIVE_BRIDGE_TOKEN__: 'tok-secret-123',
+  __agCallNative__(m, ...args) { return sandbox.Android[m]('tok-secret-123', ...args); },
   Android: {
     deleteProjectFolder(token, path) {
       deleteCalls.push({ token, path });

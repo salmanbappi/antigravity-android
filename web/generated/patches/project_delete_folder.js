@@ -77,11 +77,10 @@ if (!global.__AG_PROJECT_DELETE_FOLDER_INSTALLED__) {
 
   function getBridgeEnv() {
     var bridge = global.Android || global.AndroidBridge || null;
-    var token = global.__AG_NATIVE_BRIDGE_TOKEN__;
-    if (!bridge || !token || typeof bridge.deleteProjectFolder !== 'function') {
+    if (!bridge || typeof bridge.deleteProjectFolder !== 'function' || typeof global.__agCallNative__ !== 'function') {
       return null;
     }
-    return { bridge: bridge, token: String(token) };
+    return { bridge: bridge, call: global.__agCallNative__ };
   }
 
   function decodePercentSafe(str) {
@@ -532,7 +531,7 @@ if (!global.__AG_PROJECT_DELETE_FOLDER_INSTALLED__) {
       var env = getBridgeEnv();
       if (!env) return;
       try {
-        env.bridge.deleteProjectFolder(env.token, folderPath);
+        env.call('deleteProjectFolder', folderPath);
       } catch (ignored) {}
     };
 

@@ -18,8 +18,8 @@ function signal(reason) {
   state.signalled = true;
   try {
     console.log('[AGY Startup] UI Ready triggered via: ' + (reason || 'unknown'));
-    if (global.Android && typeof global.Android.onUiReady === 'function') {
-      global.Android.onUiReady(global.__AG_NATIVE_BRIDGE_TOKEN__);
+    if (typeof global.__agCallNative__ === 'function') {
+      global.__agCallNative__('onUiReady');
     }
   } catch (e) {
     console.warn('[AGY Startup] Android.onUiReady error:', e);
@@ -37,8 +37,8 @@ try {
     var full = '[JS Error ' + src + '] ' + msg;
     startupErrors.push(full);
     console.error(full);
-    if (!state.signalled && global.Android && typeof global.Android.onUiError === 'function') {
-      global.Android.onUiError(global.__AG_NATIVE_BRIDGE_TOKEN__, full);
+    if (!state.signalled && typeof global.__agCallNative__ === 'function') {
+      global.__agCallNative__('onUiError', full);
     }
   });
   global.addEventListener('unhandledrejection', function (ev) {
@@ -46,8 +46,8 @@ try {
     var full = '[Unhandled Rejection] ' + reason;
     startupErrors.push(full);
     console.error(full);
-    if (!state.signalled && global.Android && typeof global.Android.onUiError === 'function') {
-      global.Android.onUiError(global.__AG_NATIVE_BRIDGE_TOKEN__, full);
+    if (!state.signalled && typeof global.__agCallNative__ === 'function') {
+      global.__agCallNative__('onUiError', full);
     }
   });
 } catch (e) {}

@@ -80,17 +80,15 @@ function notify() {
     document.documentElement.style.colorScheme = theme;
   } catch (e) { /* ignore */ }
   try {
-    if (window.Android) {
-      var token = (typeof window !== 'undefined' && window.__AG_NATIVE_BRIDGE_TOKEN__)
-        ? String(window.__AG_NATIVE_BRIDGE_TOKEN__) : '';
+    if (typeof window.__agCallNative__ === 'function') {
       state.hasAndroid = true;
-      if (typeof window.Android.setThemeByUser === 'function') {
-        window.Android.setThemeByUser(token, theme);
-      } else if (typeof window.Android.setTheme === 'function') {
-        window.Android.setTheme(token, theme);
+      if (window.Android && typeof window.Android.setThemeByUser === 'function') {
+        window.__agCallNative__('setThemeByUser', theme);
+      } else if (window.Android && typeof window.Android.setTheme === 'function') {
+        window.__agCallNative__('setTheme', theme);
       }
-      if (typeof window.Android.onVisualThemeChanged === 'function') {
-        window.Android.onVisualThemeChanged(token, theme);
+      if (window.Android && typeof window.Android.onVisualThemeChanged === 'function') {
+        window.__agCallNative__('onVisualThemeChanged', theme);
       }
     }
   } catch (e) { /* never throw into JS */ }

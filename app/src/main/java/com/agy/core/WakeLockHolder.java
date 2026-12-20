@@ -1,6 +1,8 @@
 package com.agy.core;
 
 import android.content.Context;
+import android.net.wifi.WifiManager;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
@@ -32,6 +34,8 @@ public final class WakeLockHolder {
     public static final long MAX_LEASE_MS = 300_000L;
     private static final long MAX_TAG_HOLD_MS = 10L * 60L * 1000L;
     private static final long TAG_REFRESH_INTERVAL_MS = MAX_TAG_HOLD_MS - 15_000L;
+    /** WifiManager.WIFI_MODE_FULL_LOW_LATENCY (API 29+); literal keeps API 28 android.jar compiling. */
+    private static final int WIFI_MODE_FULL_LOW_LATENCY_API29 = 4;
 
     private static final WakeLockHolder SHARED = new WakeLockHolder();
 
@@ -40,6 +44,7 @@ public final class WakeLockHolder {
     private final Map<String, Integer> refTags = new HashMap<>();
 
     private PowerManager.WakeLock wakeLock;
+    private WifiManager.WifiLock wifiLock;
     private Context appContext;
     private volatile boolean serviceActive = false;
     private long leaseUntilElapsedMs = 0L;
@@ -205,6 +210,49 @@ public final class WakeLockHolder {
         }
     }
 
+    /** Returns true if the paired Wi-Fi lock is currently held (diagnostic/test helper). */
+    public boolean isWifiHeld() {
+        synchronized (lock) {
+            return wifiLock != null && wifiLock.isHeld();
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private void acquireWifiLockLocked() {
+        if (wifiLock == null && appContext != null) {
+            try {
+                Context ctx = appContext.getApplicationContext();
+                WifiManager wm = ctx != null ? (WifiManager) ctx.getSystemService(Context.WIFI_SERVICE) : null;
+                if (wm != null) {
+                    int mode = Build.VERSION.SDK_INT >= 29
+                            ? WIFI_MODE_FULL_LOW_LATENCY_API29
+                            : WifiManager.WIFI_MODE_FULL_HIGH_PERF;
+                    wifiLock = wm.createWifiLock(mode, "agy::core_wifi");
+                    wifiLock.setReferenceCounted(false);
+                }
+            } catch (SecurityException | RuntimeException e) {
+                Log.w(TAG, "wifilock creation failed", e);
+            }
+        }
+        if (wifiLock != null && !wifiLock.isHeld()) {
+            try {
+                wifiLock.acquire();
+            } catch (SecurityException | RuntimeException e) {
+                Log.w(TAG, "wifilock acquire failed", e);
+            }
+        }
+    }
+
+    private void releaseWifiLockLocked() {
+        if (wifiLock != null && wifiLock.isHeld()) {
+            try {
+                wifiLock.release();
+            } catch (SecurityException | RuntimeException e) {
+                Log.w(TAG, "wifilock release failed", e);
+            }
+        }
+    }
+
     private void syncHardwareWakeLockLocked() {
         mainHandler.removeCallbacks(evaluateRunnable);
         long now = SystemClock.elapsedRealtime();
@@ -221,6 +269,7 @@ public final class WakeLockHolder {
                     Log.w(TAG, "wakelock release failed", e);
                 }
             }
+            releaseWifiLockLocked();
             return;
         }
 
@@ -255,6 +304,7 @@ public final class WakeLockHolder {
         } catch (Exception e) {
             Log.w(TAG, "wakelock acquire failed", e);
         }
+        acquireWifiLockLocked();
         mainHandler.postDelayed(evaluateRunnable, nextCheckDelayMs);
     }
 }

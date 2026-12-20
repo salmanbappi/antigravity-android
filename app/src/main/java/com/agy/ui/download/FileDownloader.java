@@ -369,8 +369,8 @@ public final class FileDownloader {
                 "      if (xhr.status === 200 || xhr.status === 0) {" +
                 "        var reader = new FileReader();" +
                 "        reader.onloadend = function() {" +
-                "          if (window.Android && window.Android.saveBlob && window.__AG_NATIVE_BRIDGE_TOKEN__) {" +
-                "            window.Android.saveBlob(window.__AG_NATIVE_BRIDGE_TOKEN__, reader.result, filename, mimeType);" +
+                "          if (typeof window.__agCallNative__ === 'function') {" +
+                "            window.__agCallNative__('saveBlob', reader.result, filename, mimeType);" +
                 "          }" +
                 "        };" +
                 "        reader.readAsDataURL(xhr.response);" +

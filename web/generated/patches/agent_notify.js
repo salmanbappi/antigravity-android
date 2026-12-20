@@ -134,16 +134,15 @@ if (!global.__AG_AGENT_NOTIFY_INSTALLED__) {
         lastDoneByConv[convKey] = now;
       }
 
-      var token = global.__AG_NATIVE_BRIDGE_TOKEN__;
       var bridge = getBridge();
-      if (!token || !bridge) {
+      if (!bridge || typeof global.__agCallNative__ !== 'function') {
         return false;
       }
       var safeTitle = String(title || 'Antigravity');
       var safeBody = String(body || 'Agent update ready');
       if (typeof bridge.notifyAgentEventRich === 'function') {
-        bridge.notifyAgentEventRich(
-          String(token),
+        global.__agCallNative__(
+          'notifyAgentEventRich',
           typeStr,
           safeTitle,
           safeBody,
@@ -153,7 +152,7 @@ if (!global.__AG_AGENT_NOTIFY_INSTALLED__) {
         );
         return true;
       } else if (typeof bridge.notifyAgentEvent === 'function') {
-        bridge.notifyAgentEvent(String(token), typeStr, safeTitle, safeBody);
+        global.__agCallNative__('notifyAgentEvent', typeStr, safeTitle, safeBody);
         return true;
       }
       return false;
@@ -231,10 +230,9 @@ if (!global.__AG_AGENT_NOTIFY_INSTALLED__) {
       },
       openSystemPreferences: function () {
         try {
-          var token = global.__AG_NATIVE_BRIDGE_TOKEN__;
           var bridge = getBridge();
-          if (token && bridge && typeof bridge.openNotificationSettings === 'function') {
-            bridge.openNotificationSettings(String(token));
+          if (bridge && typeof bridge.openNotificationSettings === 'function' && typeof global.__agCallNative__ === 'function') {
+            global.__agCallNative__('openNotificationSettings');
           }
         } catch (ignored) {}
         return Promise.resolve();

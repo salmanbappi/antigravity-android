@@ -36,14 +36,13 @@ if (!global.__AG_GITHUB_DEVICE_AUTH_INSTALLED__) {
     '</svg>';
 
   function getBridge() {
-    var token = global.__AG_NATIVE_BRIDGE_TOKEN__;
     var bridge = global.Android || global.AndroidBridge;
-    if (!token || !bridge) return null;
+    if (!bridge || typeof global.__agCallNative__ !== 'function') return null;
     if (typeof bridge.startGitHubDeviceAuth !== 'function' ||
         typeof bridge.pollGitHubDeviceAuth !== 'function') {
       return null;
     }
-    return { bridge: bridge, token: String(token) };
+    return { bridge: bridge, call: global.__agCallNative__ };
   }
 
   function installStyles(doc) {
@@ -119,7 +118,7 @@ if (!global.__AG_GITHUB_DEVICE_AUTH_INSTALLED__) {
       }, BRIDGE_TIMEOUT_MS);
       pendingRequests[reqId] = { resolve: resolve, timer: timer };
       try {
-        env.bridge.startGitHubDeviceAuth(env.token, reqId, scope || DEFAULT_SCOPE);
+        env.call('startGitHubDeviceAuth', reqId, scope || DEFAULT_SCOPE);
       } catch (e) {
         if (pendingRequests[reqId]) {
           clearTimeout(timer);
@@ -146,7 +145,7 @@ if (!global.__AG_GITHUB_DEVICE_AUTH_INSTALLED__) {
       }, BRIDGE_TIMEOUT_MS);
       pendingRequests[reqId] = { resolve: resolve, timer: timer };
       try {
-        env.bridge.pollGitHubDeviceAuth(env.token, reqId, deviceCode);
+        env.call('pollGitHubDeviceAuth', reqId, deviceCode);
       } catch (e) {
         if (pendingRequests[reqId]) {
           clearTimeout(timer);
@@ -162,7 +161,7 @@ if (!global.__AG_GITHUB_DEVICE_AUTH_INSTALLED__) {
     var env = getBridge();
     if (env && typeof env.bridge.copyGitHubDeviceCode === 'function') {
       try {
-        ok = Boolean(env.bridge.copyGitHubDeviceCode(env.token, String(code)));
+        ok = Boolean(env.call('copyGitHubDeviceCode', String(code)));
       } catch (ignored) {}
     }
     if (!ok && typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
@@ -181,7 +180,7 @@ if (!global.__AG_GITHUB_DEVICE_AUTH_INSTALLED__) {
     var env = getBridge();
     if (env && typeof env.bridge.openGitHubDevicePage === 'function') {
       try {
-        if (env.bridge.openGitHubDevicePage(env.token, uri)) {
+        if (env.call('openGitHubDevicePage', uri)) {
           return true;
         }
       } catch (ignored) {}
