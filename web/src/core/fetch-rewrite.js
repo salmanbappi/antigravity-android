@@ -182,36 +182,269 @@ function installFetchRewrite() {
       var streamCtrl = null;
       var closedOrErrored = false;
 
-      var wrappedBody = new ReadableStream({
-        start: function (controller) {
-          streamCtrl = controller;
-        },
-        pull: function (controller) {
-          return origReader.read().then(function (res) {
-            if (closedOrErrored) return;
-            if (res.done) {
+      var contentType = '';
+      try {
+        contentType = (resp.headers && resp.headers.get && resp.headers.get('content-type') || '').toLowerCase();
+      } catch (e) {}
+      var isEnvelopeStream = (
+        typeof Uint8Array === 'function' &&
+        (contentType.indexOf('application/connect+') === 0 || contentType.indexOf('application/grpc-web') === 0)
+      );
+
+      var coalesceStats = global.__AG_COALESCE_STATS__;
+      if (!coalesceStats) {
+        coalesceStats = {
+          framesIn: 0,
+          batchesOut: 0,
+          bytesIn: 0,
+          controlFlushes: 0,
+          fallbackPasses: 0
+        };
+        global.__AG_COALESCE_STATS__ = coalesceStats;
+      }
+
+      function markStreamActive() {
+        var now = Date.now();
+        global.__AG_STREAM_ACTIVE_UNTIL__ = now + 260;
+        if (global.__AG_STREAM_IDLE_TIMER__) {
+          try { clearTimeout(global.__AG_STREAM_IDLE_TIMER__); } catch (e) {}
+        }
+        global.__AG_STREAM_IDLE_TIMER__ = setTimeout(function () {
+          global.__AG_STREAM_IDLE_TIMER__ = null;
+          if (Date.now() >= (global.__AG_STREAM_ACTIVE_UNTIL__ || 0)) {
+            if (typeof CustomEvent === 'function' && typeof global.dispatchEvent === 'function') {
+              try { global.dispatchEvent(new CustomEvent('agy:stream-idle')); } catch (e) {}
+            }
+          }
+        }, 260);
+      }
+
+      function concatBytes(chunks, totalBytes) {
+        if (chunks.length === 1) return chunks[0];
+        var out = new Uint8Array(totalBytes);
+        var offset = 0;
+        for (var i = 0; i < chunks.length; i++) {
+          out.set(chunks[i], offset);
+          offset += chunks[i].byteLength;
+        }
+        return out;
+      }
+
+      var wrappedBody;
+      var cancelCoalesceTimers = function () {};
+
+      if (!isEnvelopeStream) {
+        coalesceStats.fallbackPasses += 1;
+        wrappedBody = new ReadableStream({
+          start: function (controller) {
+            streamCtrl = controller;
+          },
+          pull: function (controller) {
+            return origReader.read().then(function (res) {
+              if (closedOrErrored) return;
+              if (res.done) {
+                closedOrErrored = true;
+                cleanup();
+                try { controller.close(); } catch (e) {}
+                return;
+              }
+              try { controller.enqueue(res.value); } catch (e) {}
+            }, function (err) {
+              if (closedOrErrored) return;
               closedOrErrored = true;
               cleanup();
-              try { controller.close(); } catch (e) {}
-              return;
-            }
-            try { controller.enqueue(res.value); } catch (e) {}
-          }, function (err) {
-            if (closedOrErrored) return;
+              try { controller.error(err); } catch (e) {}
+            });
+          },
+          cancel: function (reason) {
             closedOrErrored = true;
             cleanup();
-            try { controller.error(err); } catch (e) {}
-          });
-        },
-        cancel: function (reason) {
-          closedOrErrored = true;
-          cleanup();
-          try { return origReader.cancel(reason); } catch (e) {}
+            try { return origReader.cancel(reason); } catch (e) {}
+          }
+        });
+      } else {
+        // Framing-safe Connect-RPC / gRPC-Web 5-byte envelope coalescer.
+        // Preserves exact [flags:1][length:4BE][payload:length] frame boundaries.
+        var COALESCE_IDLE_MS = 33;
+        var COALESCE_SCROLL_MS = 70;
+        var MAX_BATCH_BYTES = 256 * 1024;
+        var MAX_FRAME_LEN = 64 * 1024 * 1024;
+
+        var remainder = new Uint8Array(0);
+        var pendingFrames = [];
+        var pendingBytes = 0;
+        var flushTimer = null;
+        var reading = false;
+        var eofSeen = false;
+        var framingAborted = false;
+
+        cancelCoalesceTimers = function () {
+          if (flushTimer !== null) {
+            try { clearTimeout(flushTimer); } catch (e) {}
+            flushTimer = null;
+          }
+        };
+
+        function flushPending(isControl) {
+          cancelCoalesceTimers();
+          if (closedOrErrored || pendingFrames.length === 0) return;
+          var batch = concatBytes(pendingFrames, pendingBytes);
+          pendingFrames = [];
+          pendingBytes = 0;
+          coalesceStats.batchesOut += 1;
+          if (isControl) {
+            coalesceStats.controlFlushes += 1;
+          } else {
+            markStreamActive();
+          }
+          if (streamCtrl) {
+            try { streamCtrl.enqueue(batch); } catch (e) {}
+          }
         }
-      });
+
+        function scheduleFlush() {
+          if (flushTimer !== null || closedOrErrored) return;
+          var delay = global.__AG_IS_SCROLLING__ ? COALESCE_SCROLL_MS : COALESCE_IDLE_MS;
+          flushTimer = setTimeout(function () {
+            flushTimer = null;
+            flushPending(false);
+            maybeReadNext();
+          }, delay);
+        }
+
+        function ingestChunk(chunk) {
+          if (!chunk || chunk.byteLength === 0) return;
+          var bytes = chunk instanceof Uint8Array
+            ? chunk
+            : new Uint8Array(chunk.buffer, chunk.byteOffset || 0, chunk.byteLength);
+          coalesceStats.bytesIn += bytes.byteLength;
+
+          if (framingAborted) {
+            if (streamCtrl) {
+              try { streamCtrl.enqueue(bytes); } catch (e) {}
+            }
+            return;
+          }
+
+          var buf;
+          if (remainder.byteLength > 0) {
+            buf = new Uint8Array(remainder.byteLength + bytes.byteLength);
+            buf.set(remainder, 0);
+            buf.set(bytes, remainder.byteLength);
+          } else {
+            buf = bytes;
+          }
+
+          var off = 0;
+          var total = buf.byteLength;
+          var hadDataFrame = false;
+
+          while (off + 5 <= total) {
+            var flags = buf[off];
+            var len = (
+              ((buf[off + 1] << 24) >>> 0) +
+              (buf[off + 2] << 16) +
+              (buf[off + 3] << 8) +
+              buf[off + 4]
+            ) >>> 0;
+
+            if (len > MAX_FRAME_LEN) {
+              // Unexpected framing: flush buffered frames + raw tail unchanged.
+              framingAborted = true;
+              flushPending(true);
+              if (streamCtrl) {
+                try { streamCtrl.enqueue(buf.slice(off)); } catch (e) {}
+              }
+              remainder = new Uint8Array(0);
+              return;
+            }
+
+            var frameEnd = off + 5 + len;
+            if (frameEnd > total) break;
+
+            var frame = buf.slice(off, frameEnd);
+            coalesceStats.framesIn += 1;
+            pendingFrames.push(frame);
+            pendingBytes += frame.byteLength;
+            off = frameEnd;
+
+            // Only control / EndStreamResponse (0x02) frames flush immediately in
+            // exact FIFO order; compressed data frames (0x01) are still self-delimited
+            // and coalesce cleanly inside a single Uint8Array batch.
+            if ((flags & 0x02) !== 0) {
+              flushPending(true);
+            } else {
+              hadDataFrame = true;
+              if (pendingBytes >= MAX_BATCH_BYTES) {
+                flushPending(false);
+              }
+            }
+          }
+
+          remainder = off < total ? buf.slice(off) : new Uint8Array(0);
+          if (hadDataFrame && pendingFrames.length > 0) {
+            scheduleFlush();
+          }
+        }
+
+        function maybeReadNext() {
+          if (closedOrErrored || eofSeen || reading) return;
+          if (streamCtrl && streamCtrl.desiredSize !== null && streamCtrl.desiredSize <= 0 && pendingFrames.length > 0) {
+            return;
+          }
+          reading = true;
+          origReader.read().then(function (res) {
+            reading = false;
+            if (closedOrErrored) return;
+            if (res.done) {
+              eofSeen = true;
+              flushPending(true);
+              if (remainder.byteLength > 0 && streamCtrl) {
+                try { streamCtrl.enqueue(remainder); } catch (e) {}
+                remainder = new Uint8Array(0);
+              }
+              closedOrErrored = true;
+              cleanup();
+              if (streamCtrl) {
+                try { streamCtrl.close(); } catch (e) {}
+              }
+              return;
+            }
+            ingestChunk(res.value);
+            if (!closedOrErrored && pendingBytes < MAX_BATCH_BYTES) {
+              maybeReadNext();
+            }
+          }, function (err) {
+            reading = false;
+            if (closedOrErrored) return;
+            cancelCoalesceTimers();
+            closedOrErrored = true;
+            cleanup();
+            if (streamCtrl) {
+              try { streamCtrl.error(err); } catch (e) {}
+            }
+          });
+        }
+
+        wrappedBody = new ReadableStream({
+          start: function (controller) {
+            streamCtrl = controller;
+          },
+          pull: function () {
+            maybeReadNext();
+          },
+          cancel: function (reason) {
+            cancelCoalesceTimers();
+            closedOrErrored = true;
+            cleanup();
+            try { return origReader.cancel(reason); } catch (e) {}
+          }
+        });
+      }
 
       entry.forceReset = function (reason) {
         var err = makeResumeAbortError(reason);
+        cancelCoalesceTimers();
         if (!closedOrErrored) {
           closedOrErrored = true;
           cleanup();

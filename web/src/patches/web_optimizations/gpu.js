@@ -19,6 +19,9 @@ function installGpu(doc) {
         ' mask-image: none !important; }' +
         '[data-turn-content], [data-testid="agent-response"], [data-testid="user-message"] {' +
         ' contain: layout style; }' +
+        '[data-agy-turn="final"] {' +
+        ' content-visibility: auto;' +
+        ' contain-intrinsic-size: auto var(--agy-turn-h, 180px); }' +
         '*{ -webkit-tap-highlight-color: transparent; }' +
         /* Container-responsive Flexbox fixes for Plugin Accounts & MCP error rows:
          * Upstream uses flex-wrap + min-w-0 flex-1 (flex-basis: 0%) next to fixed-width

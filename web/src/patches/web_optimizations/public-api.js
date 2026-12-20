@@ -12,5 +12,9 @@ if (!doc) return;
 installTaps(doc);
 installViewport(global, doc);
 installGpu(doc);
+installStreaming(global, doc);
 
-global.__agWebOptimizations = { installed: true };
+global.__agWebOptimizations = {
+  installed: true,
+  stream: global.__AG_STREAM_STATS__ || null
+};

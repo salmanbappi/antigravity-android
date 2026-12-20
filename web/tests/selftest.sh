@@ -1973,6 +1973,229 @@ assert.strictEqual(deleteCalls[0].path, '/storage/emulated/0/Documents/MyApp');
 d2.deleteBtn.click();
 assert.strictEqual(deleteCalls.length, 1, 'duplicate confirm click must not trigger second native delete');
 EOF
+
+    # Behavioral test: Connect-RPC 5-byte envelope stream coalescer + deferred Prism highlighter.
+    node - "$TMP/web/generated/bridge.core.js" "$TMP/web/generated/patches/web_optimizations.js" <<'EOF'
+const fs = require('fs');
+const vm = require('vm');
+const assert = require('assert');
+
+const bridgeCode = fs.readFileSync(process.argv[2], 'utf8');
+const optCode = fs.readFileSync(process.argv[3], 'utf8');
+
+function encodeFrame(flags, payloadStr) {
+  const payload = Buffer.from(payloadStr, 'utf8');
+  const out = new Uint8Array(5 + payload.length);
+  out[0] = flags;
+  out[1] = (payload.length >>> 24) & 0xff;
+  out[2] = (payload.length >>> 16) & 0xff;
+  out[3] = (payload.length >>> 8) & 0xff;
+  out[4] = payload.length & 0xff;
+  out.set(payload, 5);
+  return out;
+}
+
+function decodeFrames(bytes) {
+  const frames = [];
+  let off = 0;
+  while (off + 5 <= bytes.length) {
+    const flags = bytes[off];
+    const len = ((bytes[off + 1] << 24) >>> 0) + (bytes[off + 2] << 16) + (bytes[off + 3] << 8) + bytes[off + 4];
+    frames.push({ flags, text: Buffer.from(bytes.slice(off + 5, off + 5 + len)).toString('utf8') });
+    off += 5 + len;
+  }
+  assert.strictEqual(off, bytes.length, 'decoded bytes must end exactly on envelope boundary');
+  return frames;
+}
+
+async function run() {
+  const f1 = encodeFrame(0, '{"delta":"hello"}');
+  const f2 = encodeFrame(0, '{"delta":"world"}');
+  const fEnd = encodeFrame(2, '{}');
+  // Split f1 header across first two chunks to test remainder reassembly.
+  const chunks = [
+    f1.slice(0, 3),
+    f1.slice(3),
+    f2,
+    fEnd
+  ];
+  let idx = 0;
+  function mockOrigFetch() {
+    const body = new ReadableStream({
+      pull(controller) {
+        if (idx < chunks.length) {
+          controller.enqueue(chunks[idx++]);
+        } else {
+          controller.close();
+        }
+      }
+    });
+    return Promise.resolve(new Response(body, {
+      status: 200,
+      headers: { 'content-type': 'application/connect+json' }
+    }));
+  }
+
+  const injectedStyles = [];
+  const docListeners = new Map();
+  const mockDoc = {
+    readyState: 'complete',
+    visibilityState: 'visible',
+    head: { appendChild(el) { injectedStyles.push(el); } },
+    documentElement: { style: {}, appendChild(el) { injectedStyles.push(el); } },
+    body: { style: {} },
+    getElementById() { return null; },
+    querySelector(sel) {
+      if (sel.startsWith('style[')) return null;
+      return null;
+    },
+    createElement(tag) {
+      return {
+        tagName: tag.toUpperCase(),
+        attrs: {},
+        textContent: '',
+        setAttribute(k, v) { this.attrs[k] = v; },
+        getAttribute(k) { return this.attrs[k] || null; }
+      };
+    },
+    addEventListener(t, fn) { docListeners.set(t, fn); },
+    removeEventListener() {}
+  };
+
+  const workerPosted = [];
+  function MockWorker() {}
+  MockWorker.prototype.postMessage = function (msg) {
+    workerPosted.push(msg);
+  };
+
+  const winListeners = new Map();
+  const sandbox = {
+    console,
+    setTimeout,
+    clearTimeout,
+    Date,
+    URL,
+    Headers,
+    Response,
+    Request,
+    ReadableStream,
+    Uint8Array,
+    ArrayBuffer,
+    AbortController,
+    DOMException,
+    Event,
+    CustomEvent,
+    Promise,
+    Map,
+    WeakMap,
+    Worker: MockWorker,
+    fetch: mockOrigFetch,
+    location: { origin: 'http://127.0.0.1:45157', href: 'http://127.0.0.1:45157/' },
+    document: mockDoc,
+    addEventListener(t, fn) {
+      if (!winListeners.has(t)) winListeners.set(t, []);
+      winListeners.get(t).push(fn);
+    },
+    removeEventListener() {},
+    dispatchEvent(ev) {
+      const fns = winListeners.get(ev.type) || [];
+      for (const fn of fns) fn(ev);
+      return true;
+    },
+    __AG_CORE_URL__: 'http://127.0.0.1:45157',
+    __AG_CSRF__: 'csrf-test'
+  };
+  sandbox.window = sandbox;
+  sandbox.globalThis = sandbox;
+  vm.createContext(sandbox);
+  vm.runInContext(bridgeCode, sandbox);
+  vm.runInContext(optCode, sandbox);
+
+  // 1. Verify CSS contains content-visibility rule for finalized turns only.
+  const gpuStyle = injectedStyles.find(s => s.attrs && s.attrs['data-agy'] === 'gpu-acceleration');
+  assert(gpuStyle && gpuStyle.textContent.includes('[data-agy-turn="final"]'), 'must include finalized turn rule');
+  assert(gpuStyle.textContent.includes('content-visibility: auto'), 'must enable content-visibility: auto');
+
+  // 2. Verify framing-safe Connect envelope coalescing preserves order & EndStreamResponse.
+  const resp = await sandbox.fetch('file://exa.language_server_pb.LanguageServerService/StreamAgentStateUpdates', { method: 'POST' });
+  const reader = resp.body.getReader();
+  const outChunks = [];
+  for (;;) {
+    const r = await reader.read();
+    if (r.done) break;
+    outChunks.push(r.value);
+  }
+  const combined = Buffer.concat(outChunks.map(c => Buffer.from(c)));
+  const frames = decodeFrames(new Uint8Array(combined));
+  assert.strictEqual(frames.length, 3, 'all 3 frames must arrive intact');
+  assert.deepStrictEqual(frames, [
+    { flags: 0, text: '{"delta":"hello"}' },
+    { flags: 0, text: '{"delta":"world"}' },
+    { flags: 2, text: '{}' }
+  ]);
+  assert.strictEqual(sandbox.__AG_COALESCE_STATS__.framesIn, 3);
+  assert.strictEqual(sandbox.__AG_COALESCE_STATS__.batchesOut, 1, 'f1+f2+fEnd must coalesce into one ordered batch');
+  assert.strictEqual(sandbox.__AG_COALESCE_STATS__.controlFlushes, 1);
+
+  // 2b. Verify compressed data frames (flags === 0x01) also coalesce into batchesOut === 1.
+  const c1 = encodeFrame(1, 'comp-a');
+  const c2 = encodeFrame(1, 'comp-b');
+  const cEnd = encodeFrame(2, '{}');
+  const cChunks = [c1, c2, cEnd];
+  let cIdx = 0;
+  sandbox.__AG_COALESCE_STATS__.framesIn = 0;
+  sandbox.__AG_COALESCE_STATS__.batchesOut = 0;
+  sandbox.__AG_COALESCE_STATS__.controlFlushes = 0;
+  const origFetchSave = sandbox.fetch;
+  // Reset chunks array used by mockOrigFetch closure for a second streaming pass.
+  chunks.length = 0;
+  chunks.push(...cChunks);
+  idx = 0;
+  const cResp = await origFetchSave('file://exa.language_server_pb.LanguageServerService/StreamAgentStateUpdates', { method: 'POST' });
+  const cReader = cResp.body.getReader();
+  const cOut = [];
+  for (;;) {
+    const r = await cReader.read();
+    if (r.done) break;
+    cOut.push(r.value);
+  }
+  const cDecoded = decodeFrames(new Uint8Array(Buffer.concat(cOut.map(c => Buffer.from(c)))));
+  assert.deepStrictEqual(cDecoded, [
+    { flags: 1, text: 'comp-a' },
+    { flags: 1, text: 'comp-b' },
+    { flags: 2, text: '{}' }
+  ]);
+  assert.strictEqual(sandbox.__AG_COALESCE_STATS__.framesIn, 3);
+  assert.strictEqual(sandbox.__AG_COALESCE_STATS__.batchesOut, 1, 'compressed 0x01 frames must coalesce into one batch');
+  assert.strictEqual(sandbox.__AG_COALESCE_STATS__.controlFlushes, 1);
+
+  // 3. Verify cache-safe Shiki Worker tokenize coalescing:
+  //    - Superseded request + cancel never hit worker during burst.
+  //    - Final block always flushes on agy:stream-idle (never stranded plain).
+  const w = new sandbox.Worker();
+  const bigCode = 'const x = 1;\n'.repeat(25);
+  sandbox.__AG_STREAM_ACTIVE_UNTIL__ = Date.now() + 5000;
+  w.postMessage({ type: 'tokenize', requestId: 1, content: bigCode, language: 'js' });
+  assert.strictEqual(workerPosted.length, 0, 'large tokenize must be delayed during active burst');
+  w.postMessage({ type: 'cancel', requestId: 1 });
+  assert.strictEqual(workerPosted.length, 0, 'superseded tokenize+cancel must drop cleanly');
+  assert.strictEqual(sandbox.__AG_STREAM_STATS__.droppedShikiRequests, 1);
+
+  w.postMessage({ type: 'tokenize', requestId: 2, content: bigCode + '// final', language: 'js' });
+  w.postMessage({ type: 'tokenize', requestId: 3, content: 'const a = 1;', language: 'js' });
+  assert.strictEqual(workerPosted.length, 1, 'small snippet must pass through immediately');
+  assert.strictEqual(workerPosted[0].requestId, 3);
+  sandbox.dispatchEvent(new CustomEvent('agy:stream-idle'));
+  assert.strictEqual(workerPosted.length, 2, 'final block must flush on agy:stream-idle');
+  assert.strictEqual(workerPosted[1].requestId, 2);
+  assert.strictEqual(sandbox.__AG_STREAM_STATS__.flushedShikiRequests, 1);
+}
+
+run().catch(err => {
+  console.error(err);
+  process.exit(1);
+});
+EOF
 fi
 
 echo "web build selftest: OK"
