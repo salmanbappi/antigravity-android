@@ -269,7 +269,9 @@ public final class ShellBridgeInstaller {
         sb.append("  if command -v nice >/dev/null 2>&1 && nice -n 10 true >/dev/null 2>&1; then _agy_use_nice=1; fi\n");
         sb.append("  if command -v ionice >/dev/null 2>&1 && ionice -c 2 -n 6 true >/dev/null 2>&1; then _agy_use_ionice=1; fi\n");
         sb.append("  mkdir -p \"${TMPDIR:-$PREFIX/tmp}\" 2>/dev/null || true\n");
-        sb.append("  printf '%s %s\\n' \"$_agy_use_nice\" \"$_agy_use_ionice\" > \"$_agy_prio_cache\" 2>/dev/null || true\n");
+        sb.append("  if printf '%s %s\\n' \"$_agy_use_nice\" \"$_agy_use_ionice\" > \"$_agy_prio_cache.$$\" 2>/dev/null; then\n");
+        sb.append("    mv -f \"$_agy_prio_cache.$$\" \"$_agy_prio_cache\" 2>/dev/null || rm -f \"$_agy_prio_cache.$$\" 2>/dev/null || true\n");
+        sb.append("  fi\n");
         sb.append("fi\n");
         sb.append("if [ \"$_agy_use_nice\" = 1 ] && [ \"$_agy_use_ionice\" = 1 ]; then\n");
         sb.append("  unset _agy_prio_cache _agy_use_nice _agy_use_ionice\n");

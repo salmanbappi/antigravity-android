@@ -230,14 +230,14 @@ public final class WakeLockHolder {
                     wifiLock = wm.createWifiLock(mode, "agy::core_wifi");
                     wifiLock.setReferenceCounted(false);
                 }
-            } catch (SecurityException | RuntimeException e) {
+            } catch (RuntimeException e) {
                 Log.w(TAG, "wifilock creation failed", e);
             }
         }
         if (wifiLock != null && !wifiLock.isHeld()) {
             try {
                 wifiLock.acquire();
-            } catch (SecurityException | RuntimeException e) {
+            } catch (RuntimeException e) {
                 Log.w(TAG, "wifilock acquire failed", e);
             }
         }
@@ -247,7 +247,7 @@ public final class WakeLockHolder {
         if (wifiLock != null && wifiLock.isHeld()) {
             try {
                 wifiLock.release();
-            } catch (SecurityException | RuntimeException e) {
+            } catch (RuntimeException e) {
                 Log.w(TAG, "wifilock release failed", e);
             }
         }
