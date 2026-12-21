@@ -140,6 +140,10 @@ def patch_main(file_path):
     if changed_i18n:
         modified = True
 
+    content, changed_remote = fix_remote_sidebar_visibility(content)
+    if changed_remote:
+        modified = True
+
     if modified:
         with open(file_path, "w", encoding="utf-8") as f:
             f.write(content)
@@ -898,6 +902,37 @@ def fix_i18n_catalog_path(content):
         return content, False
     print("[web-patch] Fixed i18n catalog basePrefix for ./generated/main.js -> /i18n/<locale>.json")
     return content[:win_start] + new_win + content[win_end:], True
+
+
+def fix_remote_sidebar_visibility(content):
+    """Keep Remote (cloud) sessions visible in sidebar Upe/Vpe without modifying t1b persistence."""
+    replacements = [
+        (
+            'return h.summary.cloud?!!k&&c.has(k):g||!k||k==="outside-of-project"?!0:b.has(k)})}',
+            'return h.summary.cloud?!0:g||!k||k==="outside-of-project"?!0:b.has(k)})}',
+            "Upe cloud filter",
+        ),
+        (
+            'let G=new Map,I=new Map,M=new Map;for(let S of d){let T=S.summary.trajectoryMetadata?.projectId;if(!T||T==="outside-of-project")continue;if(!F.has(T)){let X=Aj(S.summary).at(0);if(!X)continue;',
+            'let G=new Map,I=new Map,M=new Map,rc=[];for(let S of d){let T=S.summary.trajectoryMetadata?.projectId;if(!T||T==="outside-of-project"){S.summary.cloud&&rc.push(S.cascadeId);continue}if(!F.has(T)){let X=Aj(S.summary).at(0);if(!X){S.summary.cloud&&rc.push(S.cascadeId);continue}',
+            "Vpe cloud fallback collector",
+        ),
+        (
+            'offline:!0,emptyLabel:R})))}else if(b==="location"&&z){',
+            'offline:!0,emptyLabel:R})));if(rc.length>0){let K=chrome.i18n.getMessage("3448530117479187501");E.push({id:"location-cloud",label:x&&x!=="Remote"?x:K,dataTitle:x??"Remote",items:rc,icon:Lpe})}}else if(b==="location"&&z){',
+            "Vpe Remote fallback group",
+        ),
+    ]
+    changed = False
+    for old, new, label in replacements:
+        if new in content:
+            continue
+        if content.count(old) != 1:
+            raise RuntimeError(f"[web-patch] failed: {label} pattern matched {content.count(old)} times (expected 1)")
+        content = content.replace(old, new, 1)
+        print(f"[web-patch] Applied {label}")
+        changed = True
+    return content, changed
 
 
 if __name__ == "__main__":
