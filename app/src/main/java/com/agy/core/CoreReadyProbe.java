@@ -133,9 +133,22 @@ public final class CoreReadyProbe {
         }
         try {
             X509Certificate x509 = extractX509(cert);
-            if (x509 == null) {
-                return false;
-            }
+            return x509 != null && matchesCert(context, x509);
+        } catch (Exception e) {
+            Log.w(TAG, "certificate pin check failed: " + e.getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Returns true iff the peer X509Certificate SHA-256 matches either the per-boot
+     * pinned loopback core certificate (2.42.0+) or the bundled static certificate.
+     */
+    public static boolean matchesCert(Context context, X509Certificate x509) {
+        if (context == null || x509 == null) {
+            return false;
+        }
+        try {
             byte[] actual = sha256(x509.getEncoded());
             byte[] session = sessionCertDigest;
             if (session != null && session.length > 0 && MessageDigest.isEqual(session, actual)) {
