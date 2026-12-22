@@ -2,8 +2,6 @@ name: Build and Release Antigravity APKs
 
 on:
   push:
-    tags:
-      - 'v*'
     branches:
       - dev
       - main
