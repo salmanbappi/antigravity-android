@@ -22,6 +22,9 @@ public final class WebViewHost {
 
         default void onRenderProcessGone(boolean didCrash) {
         }
+
+        default void onMainFrameError(String message) {
+        }
     }
 
     private final Context context;
@@ -53,6 +56,13 @@ public final class WebViewHost {
             public void onRenderProcessGone(boolean didCrash) {
                 if (WebViewHost.this.listener != null) {
                     WebViewHost.this.listener.onRenderProcessGone(didCrash);
+                }
+            }
+
+            @Override
+            public void onMainFrameError(String message) {
+                if (WebViewHost.this.listener != null) {
+                    WebViewHost.this.listener.onMainFrameError(message);
                 }
             }
         }));

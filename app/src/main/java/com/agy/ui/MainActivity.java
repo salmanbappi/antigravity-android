@@ -83,6 +83,7 @@ public class MainActivity extends Activity
     private FrameLayout rootLayout;
 
     private boolean appLoaded = false;
+    private boolean mainFrameLoadError = false;
     private boolean activityResumed = false;
     private int loadedGeneration = -1;
     private long splashDeadline;
@@ -126,7 +127,7 @@ public class MainActivity extends Activity
     private final Runnable splashWatchdog = new Runnable() {
         @Override
         public void run() {
-            if (!destroying && appLoaded && splash != null && !splash.isFatalShown()) {
+            if (!destroying && appLoaded && !mainFrameLoadError && splash != null && !splash.isFatalShown()) {
                 Log.w(TAG, "watchdog: auto-dismissing splash after timeout");
                 dismissSplash();
             }
@@ -201,6 +202,7 @@ public class MainActivity extends Activity
             int generation = CoreRuntimeState.readyGeneration;
             if (!appLoaded || (loadedGeneration > 0 && generation != loadedGeneration)) {
                 appLoaded = true;
+                mainFrameLoadError = false;
                 loadedGeneration = generation;
                 splash.clearFatal();
                 if (generation > 1) {
@@ -239,18 +241,24 @@ public class MainActivity extends Activity
         rootBridge.probeAsync(false);
         androidBridge = new AndroidBridge(this, runtimeManager, shizukuBridge, rootBridge, themeManager);
         androidBridge.setActivity(this);
-        webViewHost = new WebViewHost(this, themeManager, oauthManager, androidBridge, this);
-        webViewHost.setListener(this);
-
         rootLayout = new FrameLayout(this);
         rootLayout.setBackgroundColor(themeManager.getBackgroundColor());
         setContentView(rootLayout);
 
-        rootLayout.addView(webViewHost.getWebView(), ViewParams.full());
-
         splash = new SplashController(this, themeManager, rootLayout);
         splash.setRetryListener(this::retryCore);
         splash.loadInitial();
+
+        try {
+            webViewHost = new WebViewHost(this, themeManager, oauthManager, androidBridge, this);
+            webViewHost.setListener(this);
+            rootLayout.addView(webViewHost.getWebView(), 0, ViewParams.full());
+        } catch (Throwable t) {
+            Log.e(TAG, "WebView initialization failed", t);
+            splash.showFatalError("System WebView failed to initialize: "
+                    + (t.getMessage() == null ? t.getClass().getSimpleName() : t.getMessage()));
+            return;
+        }
 
         splash.installExitAnimation(this);
 
@@ -282,6 +290,7 @@ public class MainActivity extends Activity
     private void retryCore() {
         splash.clearFatal();
         appLoaded = false;
+        mainFrameLoadError = false;
         loadedGeneration = -1;
         splashDeadline = System.currentTimeMillis() + SPLASH_TIMEOUT_MS;
         splash.showLoading();
@@ -300,6 +309,7 @@ public class MainActivity extends Activity
     public void relaunchCore() {
         splash.clearFatal();
         appLoaded = false;
+        mainFrameLoadError = false;
         loadedGeneration = -1;
         splashDeadline = System.currentTimeMillis() + SPLASH_TIMEOUT_MS;
         splash.showLoading();
@@ -322,6 +332,23 @@ public class MainActivity extends Activity
     @Override
     public void onPageFinished(String url) {
         Log.i(TAG, "onPageFinished " + SensitiveDataRedactor.safeUrl(url));
+    }
+
+    @Override
+    public void onMainFrameError(String message) {
+        handler.post(new Runnable() {
+            @Override
+            public void run() {
+                if (destroying) {
+                    return;
+                }
+                mainFrameLoadError = true;
+                handler.removeCallbacks(splashWatchdog);
+                if (splash != null) {
+                    splash.showFatalError(message);
+                }
+            }
+        });
     }
 
     @Override
@@ -350,12 +377,23 @@ public class MainActivity extends Activity
                         destroyWebViewInstance(old);
                     }
                 }
-                webViewHost = new WebViewHost(MainActivity.this, themeManager, oauthManager, androidBridge, MainActivity.this);
-                webViewHost.setListener(MainActivity.this);
-                if (rootLayout != null) {
-                    rootLayout.addView(webViewHost.getWebView(), 0, ViewParams.full());
+                try {
+                    webViewHost = new WebViewHost(MainActivity.this, themeManager, oauthManager, androidBridge, MainActivity.this);
+                    webViewHost.setListener(MainActivity.this);
+                    if (rootLayout != null) {
+                        rootLayout.addView(webViewHost.getWebView(), 0, ViewParams.full());
+                    }
+                } catch (Throwable t) {
+                    Log.e(TAG, "WebView recreation failed", t);
+                    webViewHost = null;
+                    if (splash != null) {
+                        splash.showFatalError("System WebView failed to recover: "
+                                + (t.getMessage() == null ? t.getClass().getSimpleName() : t.getMessage()));
+                    }
+                    return;
                 }
                 appLoaded = false;
+                mainFrameLoadError = false;
                 loadedGeneration = -1;
                 lastAppliedTheme = null;
                 if (splash != null) {

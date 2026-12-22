@@ -3,14 +3,19 @@ package com.agy.ui.splash;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
-import android.webkit.WebView;
+import android.widget.Button;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
 
 import com.agy.theme.ThemeManager;
 import com.agy.util.ViewParams;
@@ -34,7 +39,7 @@ public final class SplashController {
 
     private FrameLayout container;
     private NativeSplashDotsView nativeDotsView;
-    private WebView overlayWebView;
+    private ScrollView overlayNativeView;
     private SplashRetryListener retryListener;
     private boolean dismissed = false;
     private boolean fatalShown = false;
@@ -69,49 +74,96 @@ public final class SplashController {
         return container;
     }
 
-    private WebView ensureOverlayWebView() {
-        ensureContainer();
-        if (overlayWebView != null) {
-            return overlayWebView;
-        }
-        WebView wv = new WebView(context);
-        wv.setBackgroundColor(Color.TRANSPARENT);
-        android.webkit.WebSettings settings = wv.getSettings();
-        settings.setJavaScriptEnabled(true);
-        settings.setDomStorageEnabled(true);
-        if (retryListener != null) {
-            SplashRetryBridge.bind(wv, context, retryListener);
-        }
-        container.addView(wv, ViewParams.full());
-        overlayWebView = wv;
-        return wv;
-    }
-
-    private void destroyOverlayWebView() {
-        WebView wv = overlayWebView;
-        if (wv == null) {
+    private void destroyOverlayView() {
+        ScrollView view = overlayNativeView;
+        if (view == null) {
             return;
         }
-        overlayWebView = null;
+        overlayNativeView = null;
         try {
-            wv.setVisibility(View.GONE);
-            wv.stopLoading();
-            wv.loadUrl("about:blank");
-            wv.onPause();
-        } catch (Throwable ignored) {
-        }
-        try {
-            ViewParent parent = wv.getParent();
+            view.setVisibility(View.GONE);
+            ViewParent parent = view.getParent();
             if (parent instanceof ViewGroup) {
-                ((ViewGroup) parent).removeView(wv);
+                ((ViewGroup) parent).removeView(view);
             }
         } catch (Throwable ignored) {
         }
-        try {
-            wv.removeAllViews();
-            wv.destroy();
-        } catch (Throwable ignored) {
+    }
+
+    private void showNativeOverlay(String title, String message, boolean showRetry) {
+        FrameLayout c = ensureContainer();
+        destroyOverlayView();
+        int fgColor = Color.parseColor(foreground());
+        int bgColor = Color.parseColor(background());
+        c.setBackgroundColor(bgColor);
+
+        int padH = dp(24);
+        int padV = dp(32);
+
+        ScrollView scroll = new ScrollView(context);
+        scroll.setFillViewport(true);
+        scroll.setBackgroundColor(bgColor);
+
+        LinearLayout content = new LinearLayout(context);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setGravity(Gravity.CENTER);
+        content.setPadding(padH, padV, padH, padV);
+
+        TextView titleView = new TextView(context);
+        titleView.setText(title != null ? title : "");
+        titleView.setTextColor(fgColor);
+        titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+        titleView.setTypeface(Typeface.DEFAULT_BOLD);
+        titleView.setGravity(Gravity.CENTER);
+        content.addView(titleView, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        TextView msgView = new TextView(context);
+        msgView.setText(message != null ? message : "");
+        msgView.setTextColor(fgColor);
+        msgView.setAlpha(0.85f);
+        msgView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        msgView.setTypeface(Typeface.MONOSPACE);
+        msgView.setTextIsSelectable(true);
+        msgView.setGravity(Gravity.CENTER_HORIZONTAL);
+        LinearLayout.LayoutParams msgLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        msgLp.topMargin = dp(16);
+        content.addView(msgView, msgLp);
+
+        if (showRetry && retryListener != null) {
+            Button retryBtn = new Button(context);
+            retryBtn.setText("Retry");
+            retryBtn.setAllCaps(false);
+            retryBtn.setTextColor(bgColor);
+            retryBtn.setBackgroundColor(fgColor);
+            int btnPadH = dp(28);
+            int btnPadV = dp(12);
+            retryBtn.setPadding(btnPadH, btnPadV, btnPadH, btnPadV);
+            retryBtn.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    SplashRetryListener listener = retryListener;
+                    if (listener != null) {
+                        listener.onRetry();
+                    }
+                }
+            });
+            LinearLayout.LayoutParams btnLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            btnLp.topMargin = dp(24);
+            content.addView(retryBtn, btnLp);
         }
+
+        scroll.addView(content, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        c.addView(scroll, ViewParams.full());
+        overlayNativeView = scroll;
+    }
+
+    private int dp(int value) {
+        return Math.round(TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, value, context.getResources().getDisplayMetrics()));
     }
 
     public View view() {
@@ -128,9 +180,6 @@ public final class SplashController {
 
     public void setRetryListener(SplashRetryListener listener) {
         this.retryListener = listener;
-        if (overlayWebView != null) {
-            SplashRetryBridge.bind(overlayWebView, context, listener);
-        }
     }
 
     /** First render of the loading splash (pure native Canvas, zero extra WebView). */
@@ -143,7 +192,7 @@ public final class SplashController {
             nativeDotsView.setVisibility(View.VISIBLE);
             nativeDotsView.startAnimation();
         }
-        destroyOverlayWebView();
+        destroyOverlayView();
     }
 
     /** Show the animated loading splash again (startup or post-restart ready). */
@@ -157,7 +206,7 @@ public final class SplashController {
                 nativeDotsView.setVisibility(View.VISIBLE);
                 nativeDotsView.startAnimation();
             }
-            destroyOverlayWebView();
+            destroyOverlayView();
         }
     }
 
@@ -167,19 +216,15 @@ public final class SplashController {
             return;
         }
         setVisible();
-        if (mode != MODE_TRANSIENT) {
-            mode = MODE_TRANSIENT;
-            if (nativeDotsView != null) {
-                nativeDotsView.stopAnimation();
-                nativeDotsView.setVisibility(View.GONE);
-            }
-            WebView wv = ensureOverlayWebView();
-            SplashOverlayHtml.show(wv, "Restarting Antigravity", message,
-                    foreground(), background(), false);
+        mode = MODE_TRANSIENT;
+        if (nativeDotsView != null) {
+            nativeDotsView.stopAnimation();
+            nativeDotsView.setVisibility(View.GONE);
         }
+        showNativeOverlay("Restarting Antigravity", message, false);
     }
 
-    /** Fail-closed startup failure: readable message with a Retry action. */
+    /** Fail-closed startup failure: readable native message with a Retry action. */
     public void showFatalError(String message) {
         if (fatalShown) {
             return;
@@ -191,10 +236,7 @@ public final class SplashController {
             nativeDotsView.stopAnimation();
             nativeDotsView.setVisibility(View.GONE);
         }
-        WebView wv = ensureOverlayWebView();
-        SplashRetryBridge.bind(wv, context, retryListener);
-        SplashOverlayHtml.show(wv, "Antigravity failed to start", message,
-                foreground(), background(), retryListener != null);
+        showNativeOverlay("Antigravity failed to start", message, retryListener != null);
     }
 
     /** Called when a fresh ready generation begins; errors can be shown again. */
@@ -272,7 +314,7 @@ public final class SplashController {
             nativeDotsView.releaseResources();
             nativeDotsView = null;
         }
-        destroyOverlayWebView();
+        destroyOverlayView();
         if (target != null) {
             try {
                 target.setVisibility(View.GONE);

@@ -46,10 +46,11 @@ public final class CoreInstaller {
         } else {
             Log.i(TAG, "runtime up to date (manifest hash matched); skipping extract");
         }
-        if (!isWebExtracted(rm)) {
+        String webToken = getApkVersionToken(ctx);
+        if (!isWebExtracted(rm, webToken)) {
             try {
                 AssetUnpacker.unpackTree(ctx.getAssets(), RuntimePaths.WEB_ASSET, rm.getWebDir());
-                writeMarker(rm.getWebDir(), RuntimePaths.WEB_MARKER);
+                writeMarker(rm.getWebDir(), RuntimePaths.WEB_MARKER, webToken);
             } catch (IOException e) {
                 throw new IllegalStateException(
                         "cannot unpack assets/web into " + rm.getWebDir()
@@ -275,21 +276,21 @@ public final class CoreInstaller {
         }
     }
 
-    private static boolean isWebExtracted(RuntimeManager rm) {
+    private static boolean isWebExtracted(RuntimeManager rm, String expectedToken) {
         File marker = new File(rm.getWebDir(), RuntimePaths.WEB_MARKER);
         if (!marker.isFile() || !new File(rm.getWebDir(), "main.js").isFile()) {
             return false;
         }
-        try {
-            long lastUpdate = rm.appContext().getPackageManager()
-                    .getPackageInfo(rm.appContext().getPackageName(), 0).lastUpdateTime;
-            if (marker.lastModified() < lastUpdate) {
-                Log.i(TAG, "APK updated; refreshing assets/web");
-                return false;
+        try (java.io.InputStream in = new java.io.FileInputStream(marker)) {
+            String actual = com.agy.util.IoUtil.readAll(in, "UTF-8").trim();
+            if (expectedToken != null && !expectedToken.isEmpty() && expectedToken.equals(actual)) {
+                return true;
             }
-        } catch (Exception ignored) {
+            Log.i(TAG, "web extraction token mismatch; refreshing assets/web");
+            return false;
+        } catch (Exception e) {
+            return false;
         }
-        return true;
     }
 
     private static void writeMarker(File dir, String name) {

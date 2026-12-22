@@ -56,12 +56,15 @@ public final class CoreReadyProbe {
         // Capture the per-boot loopback leaf certificate SHA-256 once per core launch
         // so WebView can pin ephemeral 2.42.0+ self-signed localhost certificates.
         if (sessionCertDigest == null) {
-            captureSessionCert(port);
+            if (!captureSessionCert(port)) {
+                ProcessUtils.sleep(150);
+                captureSessionCert(port);
+            }
         }
         return true;
     }
 
-    private static void captureSessionCert(int port) {
+    private static boolean captureSessionCert(int port) {
         try {
             TrustManager[] trustAll = new TrustManager[]{
                     new X509TrustManager() {
@@ -82,8 +85,8 @@ public final class CoreReadyProbe {
             SSLContext sslCtx = SSLContext.getInstance("TLS");
             sslCtx.init(null, trustAll, null);
             try (SSLSocket tls = (SSLSocket) sslCtx.getSocketFactory().createSocket()) {
-                tls.connect(new java.net.InetSocketAddress("127.0.0.1", port), 500);
-                tls.setSoTimeout(500);
+                tls.connect(new java.net.InetSocketAddress("127.0.0.1", port), 2000);
+                tls.setSoTimeout(2000);
                 tls.startHandshake();
                 SSLSession session = tls.getSession();
                 Certificate[] chain = session != null ? session.getPeerCertificates() : null;
@@ -105,6 +108,7 @@ public final class CoreReadyProbe {
                         if (head.startsWith("HTTP/1.") || head.startsWith("HTTP/2")) {
                             sessionCertDigest = sha256(leaf.getEncoded());
                             Log.i(TAG, "pinned per-boot loopback core cert for port " + port);
+                            return true;
                         } else {
                             Log.w(TAG, "refusing to pin loopback cert: unexpected response prefix");
                         }
@@ -116,6 +120,7 @@ public final class CoreReadyProbe {
         } catch (Exception e) {
             Log.w(TAG, "loopback cert capture failed on port " + port + ": " + e.getMessage());
         }
+        return false;
     }
 
     /**
