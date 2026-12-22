@@ -33,4 +33,9 @@ public final class ThemeBridge {
     public String getTheme() {
         return theme != null ? theme.getTheme() : "dark";
     }
+
+    /** Current Android system theme as "light"/"dark". */
+    public String getSystemTheme() {
+        return theme != null ? theme.getSystemTheme() : "light";
+    }
 }

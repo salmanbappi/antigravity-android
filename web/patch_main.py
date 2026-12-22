@@ -108,6 +108,24 @@ def patch_main(file_path):
         print(f"[web-patch] Patched plugin OAuth sign-in mode to REDIRECT (1) ({oauth_count} match)")
         modified = True
 
+    theme_change_pattern = re.compile(
+        r'onThemeChange:\(([A-Za-z0-9_$]+),([A-Za-z0-9_$]+)\)=>\{(?!try\{if\(\(\1===\'system\')'
+    )
+    if "setThemeByUser" not in content[max(0, content.find("onThemeChange:")):content.find("onThemeChange:") + 220] if "onThemeChange:" in content else False:
+        content, tc_count = theme_change_pattern.subn(
+            lambda m: (
+                f"onThemeChange:({m.group(1)},{m.group(2)})=>{{"
+                f"try{{if(({m.group(1)}==='system'||{m.group(1)}==='light'||{m.group(1)}==='dark')"
+                f"&&typeof window.__agCallNative__==='function')"
+                f"window.__agCallNative__('setThemeByUser',{m.group(1)})}}catch(_){{}}"
+            ),
+            content,
+            count=1,
+        )
+        if tc_count > 0:
+            print(f"[web-patch] Synced onThemeChange mode to AndroidBridge.setThemeByUser ({tc_count} match)")
+            modified = True
+
     if "Desktop Mode" in content or "ag_desktop_mode" in content:
         print("[web-patch] Desktop Mode toggle already present in main.js")
     else:
@@ -262,7 +280,18 @@ def inject_desktop_mode(content):
 
     if theme_match:
         orig_theme = theme_match.group(0)
-        injected_theme = orig_theme + f',{desktop_el},{scale_el}'
+        synced_theme = re.sub(
+            r'onSelect:([A-Za-z0-9_$]+)\}\)$',
+            lambda m: (
+                f"onSelect:P=>{{try{{var t=P===1?'system':(P===2?'light':'dark');"
+                f"if(typeof window.__agCallNative__==='function')"
+                f"window.__agCallNative__('setThemeByUser',t)}}catch(_){{}}"
+                f"return {m.group(1)}(P)}}}})"
+            ),
+            orig_theme,
+            count=1,
+        )
+        injected_theme = synced_theme + f',{desktop_el},{scale_el}'
     else:
         orig_theme = appearance_match.group(0)
         card_m = re.search(

@@ -53,6 +53,8 @@ public final class AppHtmlInjector {
                             : (theme != null && theme.mode() == com.agy.theme.ThemeColors.MODE_LIGHT ? "light" : "system")) + ";"
                     + "window.__AG_RESOLVED_THEME__="
                     + JSONObject.quote(theme != null ? theme.getTheme() : "light") + ";"
+                    + "window.__AG_SYSTEM_THEME__="
+                    + JSONObject.quote(theme != null ? theme.getSystemTheme() : "light") + ";"
                     + "window.AndroidBridge=window.Android;"
                     + "var _t=" + JSONObject.quote(bridge.getBlobBridgeToken()) + ";"
                     + "try{delete window.__AG_NATIVE_BRIDGE_TOKEN__;}catch(_){}"

@@ -11,13 +11,29 @@ public final class ThemeResolver {
     }
 
     public static boolean isDark(int mode, Context context) {
+        return isDark(mode, null, context);
+    }
+
+    public static boolean isDark(int mode, Configuration config, Context context) {
         if (mode == ThemeColors.MODE_DARK) {
             return true;
         }
         if (mode == ThemeColors.MODE_LIGHT) {
             return false;
         }
-        // MODE_SYSTEM
+        return isSystemDark(config, context);
+    }
+
+    public static boolean isSystemDark(Configuration config, Context context) {
+        if (config != null) {
+            int uiMode = config.uiMode & Configuration.UI_MODE_NIGHT_MASK;
+            if (uiMode == Configuration.UI_MODE_NIGHT_YES) {
+                return true;
+            }
+            if (uiMode == Configuration.UI_MODE_NIGHT_NO) {
+                return false;
+            }
+        }
         if (context == null) {
             return false;
         }

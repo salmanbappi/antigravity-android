@@ -125,6 +125,11 @@ public final class AndroidBridge {
     }
 
     @JavascriptInterface
+    public String getSystemTheme() {
+        return themeBridge.getSystemTheme();
+    }
+
+    @JavascriptInterface
     public boolean isDesktopMode() {
         return ui.isDesktopMode();
     }

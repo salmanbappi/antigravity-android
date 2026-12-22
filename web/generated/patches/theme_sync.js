@@ -82,11 +82,6 @@ function notify() {
   try {
     if (typeof window.__agCallNative__ === 'function') {
       state.hasAndroid = true;
-      if (window.Android && typeof window.Android.setThemeByUser === 'function') {
-        window.__agCallNative__('setThemeByUser', theme);
-      } else if (window.Android && typeof window.Android.setTheme === 'function') {
-        window.__agCallNative__('setTheme', theme);
-      }
       if (window.Android && typeof window.Android.onVisualThemeChanged === 'function') {
         window.__agCallNative__('onVisualThemeChanged', theme);
       }
