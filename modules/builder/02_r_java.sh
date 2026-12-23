@@ -18,12 +18,18 @@ if [ -n "${BUILD_RES_DIR:-}" ] && [ -d "$BUILD_RES_DIR" ]; then
 fi
 RES_ARGS+=(-S "$RES_DIR" --auto-add-overlay)
 
+EXTRA_PKG_ARGS=()
+if [ -n "${BUILD_RES_DIR:-}" ] && [ -f "$BUILD_RES_DIR/values/firebase_config.xml" ]; then
+    EXTRA_PKG_ARGS+=(--extra-packages com.google.android.gms.common)
+fi
+
 echo "[*] [02_r_java] Generating R.java..."
 mkdir -p "$GEN_DIR"
 aapt package -f -m \
     -J "$GEN_DIR" \
     -M "$MANIFEST" \
     "${RES_ARGS[@]}" \
+    "${EXTRA_PKG_ARGS[@]}" \
     -I "$ANDROID_JAR"
 
 # Ensure com.agy.R is always generated for internal source code referencing com.agy.R
