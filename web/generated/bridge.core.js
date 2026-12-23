@@ -615,6 +615,7 @@ function installFetchRewrite() {
         function maybeReadNext() {
           if (closedOrErrored || eofSeen || reading) return;
           if (streamCtrl && streamCtrl.desiredSize !== null && streamCtrl.desiredSize <= 0 && pendingFrames.length > 0) {
+            scheduleFlush();
             return;
           }
           reading = true;
@@ -837,8 +838,14 @@ function installResumeHandler() {
       lastRecoveryAt = now;
       pendingRecovery = null;
       try {
+        var skipAbortForBriefPause = (
+          (reason === 'host-resume' || reason === 'visibility-visible') &&
+          detail && !detail.wasStopped &&
+          typeof detail.backgroundMs === 'number' &&
+          detail.backgroundMs < 3000
+        );
         var minAgeMs = (detail && detail.wasStopped) ? 500 : 1500;
-        var resetCount = resetActiveStreams(reason, minAgeMs);
+        var resetCount = skipAbortForBriefPause ? 0 : resetActiveStreams(reason, minAgeMs);
         dispatchingSynthetic = true;
         try {
           global.dispatchEvent(new Event('focus'));

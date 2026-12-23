@@ -19,6 +19,10 @@ public final class WebViewLifecycle {
         try {
             webView.onResume();
             webView.resumeTimers();
+            // Force a compositor repaint when returning from background so devices
+            // whose GPU driver drops the WebView surface do not stay stuck on a
+            // blank dark background.
+            webView.invalidate();
         } catch (Exception e) {
             Log.w(TAG, "failed to resume webView", e);
         }
