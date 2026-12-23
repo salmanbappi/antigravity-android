@@ -96,7 +96,12 @@ flowchart TD
   3. `env/`: Bionic userspace bootstrap, overlays, `pkg`, `libtermux-exec.so`, and `manifest.json`.
 
 ### Stage 06: APK Packaging (`06_package.sh`)
-- Uses `aapt package -f` with resource overlays for base manifest and `resources.arsc`, then appends `classes.dex` and `assets/` via streaming Python ZIP logic (`ZIP_STORED` for pre-compressed png/gz/jpeg/zip payloads, `ZIP_DEFLATED` otherwise).
+- Uses `aapt package -f` with resource overlays for base manifest and `resources.arsc`, then appends `classes*.dex` (supporting multidex when Firebase SDK JARs are present), `cache/firebase_deps/jni/**/*.so` under `lib/`, and `assets/` via streaming Python ZIP logic (`ZIP_STORED` for pre-compressed png/gz/jpeg/zip payloads, `ZIP_DEFLATED` otherwise).
+
+### Firebase Crashlytics (Gradle-Free Integration)
+- When `app/google-services.json` is present, `build_apk.sh` runs [`fetch_firebase_deps.py`](fetch_firebase_deps.py) to resolve and cache the official `com.google.firebase:firebase-crashlytics:21.1.1` AARs/JARs into `cache/firebase_deps/`.
+- `01_gen_config.py` generates `build/res/values/firebase_config.xml` (including `google_app_id`, `gcm_defaultSenderId`, `google_api_key`, `google_crash_reporting_api_key`, `google_storage_bucket`, `project_id`, `google_play_services_version`, and a deterministic `com.google.firebase.crashlytics.mapping_file_id`).
+- `03_compile_java.sh` and `04_dex.sh` automatically include cached JARs from `cache/firebase_deps/jars/`.
 
 ### Stage 07: ZipAlign (`align.py`)
 - Aligns uncompressed ZIP payloads to 4-byte boundaries (4096 bytes for native `.so` libraries) for zero-copy `mmap()` loading.

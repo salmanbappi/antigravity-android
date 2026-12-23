@@ -5,6 +5,8 @@
 import sys
 import os
 import html
+import hashlib
+import json
 import shutil
 import re
 
@@ -28,6 +30,54 @@ def parse_env(path):
 def java_string(value):
     escaped = str(value).replace("\\", "\\\\").replace('"', '\\"')
     return '"' + escaped + '"'
+
+
+def generate_firebase_xml(res_values_dir, app_id, app_version_name, app_version_code):
+    """Generates res/values/firebase_config.xml from app/google-services.json when present."""
+    gs_path = os.path.join(PROJECT_ROOT, "app", "google-services.json")
+    if not os.path.isfile(gs_path):
+        return None
+    with open(gs_path, "r", encoding="utf-8") as f:
+        gs = json.load(f)
+
+    project_info = gs.get("project_info", {})
+    project_number = project_info.get("project_number", "")
+    project_id = project_info.get("project_id", "")
+    storage_bucket = project_info.get("storage_bucket", "")
+
+    matched_client = None
+    for client in gs.get("client", []):
+        pkg = client.get("client_info", {}).get("android_client_info", {}).get("package_name", "")
+        if pkg == app_id:
+            matched_client = client
+            break
+    if not matched_client:
+        print(f"[WARN] No client in app/google-services.json matched package {app_id}")
+        return None
+
+    google_app_id = matched_client.get("client_info", {}).get("mobilesdk_app_id", "")
+    api_keys = matched_client.get("api_key", [])
+    api_key = api_keys[0].get("current_key", "") if api_keys else ""
+
+    # Deterministic 32-hex Crashlytics mapping_file_id for Gradle-free builds.
+    mapping_seed = f"{app_id}:{app_version_name}:{app_version_code}".encode("utf-8")
+    mapping_file_id = hashlib.sha256(mapping_seed).hexdigest()[:32]
+
+    fb_xml_path = os.path.join(res_values_dir, "firebase_config.xml")
+    with open(fb_xml_path, "w", encoding="utf-8") as f:
+        f.write('<?xml version="1.0" encoding="utf-8"?>\n')
+        f.write("<resources>\n")
+        f.write('    <string name="google_app_id" translatable="false">%s</string>\n' % html.escape(google_app_id, quote=True))
+        f.write('    <string name="gcm_defaultSenderId" translatable="false">%s</string>\n' % html.escape(project_number, quote=True))
+        f.write('    <string name="google_api_key" translatable="false">%s</string>\n' % html.escape(api_key, quote=True))
+        f.write('    <string name="google_crash_reporting_api_key" translatable="false">%s</string>\n' % html.escape(api_key, quote=True))
+        f.write('    <string name="google_storage_bucket" translatable="false">%s</string>\n' % html.escape(storage_bucket, quote=True))
+        f.write('    <string name="project_id" translatable="false">%s</string>\n' % html.escape(project_id, quote=True))
+        f.write('    <string name="com.google.firebase.crashlytics.mapping_file_id" translatable="false">%s</string>\n' % mapping_file_id)
+        f.write('    <integer name="google_play_services_version">12451000</integer>\n')
+        f.write('    <string name="common_google_play_services_unknown_issue">%1$s is having trouble with Google Play services. Please try again.</string>\n')
+        f.write("</resources>\n")
+    return fb_xml_path
 
 
 def main():
@@ -108,6 +158,9 @@ def main():
 
     print(f"[OK] Generated BuildConfig.java -> {build_config_path}")
     print(f"[OK] Generated gen.xml -> {gen_xml_path}")
+    fb_xml_path = generate_firebase_xml(res_values_dir, app_id, app_version_name, app_version_code)
+    if fb_xml_path:
+        print(f"[OK] Generated firebase_config.xml -> {fb_xml_path}")
     print(f"[OK] Generated manifest -> {target_manifest}")
 
 

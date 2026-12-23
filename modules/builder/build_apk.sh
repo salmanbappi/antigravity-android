@@ -117,6 +117,12 @@ elif command -v clang >/dev/null 2>&1 && [ "$(uname -m)" = "aarch64" ] \
     bash "$PROJECT_ROOT/env/liblse_compat/build.sh"
 fi
 
+# Ensure official Firebase Crashlytics deps are cached when google-services.json is present
+if [ -f "$APP_DIR/google-services.json" ]; then
+    echo -e "\n>>> [0/8] Ensuring Firebase Crashlytics SDK dependencies..."
+    python3 "$SCRIPT_DIR/fetch_firebase_deps.py"
+fi
+
 # Phase 01: Config Generation (creates BuildConfig.java, gen.xml, and build/AndroidManifest.xml)
 echo -e "\n>>> [1/8] Generating Configs..."
 python3 "$SCRIPT_DIR/01_gen_config.py" "$BUILD_DIR"

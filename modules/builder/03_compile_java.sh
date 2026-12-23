@@ -22,10 +22,19 @@ GEN_COUNT=$(find "$GEN_DIR" -name '*.java' | wc -l)
 mkdir -p "$BUILD_DIR"
 find "$SRC_DIR" "$GEN_DIR" -name '*.java' | sed 's/.*/"&"/' > "$ARG_FILE"
 
+PROJECT_ROOT="${PROJECT_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+FIREBASE_JARS_DIR="${FIREBASE_JARS_DIR:-$PROJECT_ROOT/cache/firebase_deps/jars}"
+CP="$ANDROID_JAR"
+if [ -d "$FIREBASE_JARS_DIR" ]; then
+    for jar in "$FIREBASE_JARS_DIR"/*.jar; do
+        [ -f "$jar" ] && CP="$CP:$jar"
+    done
+fi
+
 javac -encoding UTF-8 -J-Dfile.encoding=UTF-8 \
     -source 1.8 -target 1.8 \
     -d "$OBJ_DIR" \
-    -cp "$ANDROID_JAR" \
+    -cp "$CP" \
     "@$BUILD_DIR/java_sources.txt"
 
 echo "[OK] [03_compile_java] Compiled $(find "$OBJ_DIR" -name '*.class' | wc -l) classes into $OBJ_DIR"

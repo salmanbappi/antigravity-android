@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "1089152978385",
+    "project_id": "antigravity-android-agy",
+    "storage_bucket": "antigravity-android-agy.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1089152978385:android:c6115e2d06dcd20452a4f0",
+        "android_client_info": {
+          "package_name": "com.agy"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCPNt2xQwkSrf_I8HnmN9gTfM4FF-t_ozg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1089152978385:android:8892732a9489a50252a4f0",
+        "android_client_info": {
+          "package_name": "com.agy.dev"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCPNt2xQwkSrf_I8HnmN9gTfM4FF-t_ozg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

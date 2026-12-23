@@ -24,12 +24,24 @@ if [ "${DEV_MODE:-0}" = "1" ]; then
     D8_MODE_FLAG="--debug"
 fi
 
+PROJECT_ROOT="${PROJECT_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+FIREBASE_JARS_DIR="${FIREBASE_JARS_DIR:-$PROJECT_ROOT/cache/firebase_deps/jars}"
+EXTRA_JARS=()
+if [ -d "$FIREBASE_JARS_DIR" ]; then
+    for jar in "$FIREBASE_JARS_DIR"/*.jar; do
+        [ -f "$jar" ] && EXTRA_JARS+=("$jar")
+    done
+fi
+
 java -cp "$R8_JAR" com.android.tools.r8.D8 \
     "$D8_MODE_FLAG" \
     --output "$DEX_DIR" \
     --lib "$ANDROID_JAR" \
     --min-api "$MIN_API" \
-    "@$CLASS_LIST"
+    "@$CLASS_LIST" \
+    "${EXTRA_JARS[@]}"
 
 [ -f "$DEX_DIR/classes.dex" ] || { echo "Error: D8 did not produce classes.dex" >&2; exit 1; }
-echo "[OK] [04_dex] Produced $(stat -c%s "$DEX_DIR/classes.dex") bytes classes.dex"
+DEX_COUNT=$(find "$DEX_DIR" -maxdepth 1 -name 'classes*.dex' | wc -l)
+TOTAL_DEX_BYTES=$(find "$DEX_DIR" -maxdepth 1 -name 'classes*.dex' -exec stat -c%s {} + | awk '{s+=$1} END {print s}')
+echo "[OK] [04_dex] Produced $DEX_COUNT dex file(s) ($TOTAL_DEX_BYTES bytes total) in $DEX_DIR"

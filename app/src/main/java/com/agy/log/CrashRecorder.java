@@ -73,6 +73,7 @@ public final class CrashRecorder {
 
             latestCrash = report;
             persistReport(context, report, now);
+            CrashlyticsReporter.recordCoreExit(exitCode, uptimeMs, errorDescription);
         } catch (Exception e) {
             Log.w(TAG, "failed to record crash: " + e.getMessage());
         }

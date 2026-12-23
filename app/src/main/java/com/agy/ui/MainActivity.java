@@ -233,6 +233,7 @@ public class MainActivity extends Activity
 
         themeManager = new ThemeManager(this);
         themeManager.applyToActivity(this);
+        com.agy.log.CrashlyticsReporter.init(this);
 
 
         oauthManager = new OAuthManager();
