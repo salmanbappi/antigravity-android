@@ -938,24 +938,48 @@ def fix_i18n_catalog_path(content):
 
 
 def fix_remote_sidebar_visibility(content):
-    """Keep Remote (cloud) sessions visible in sidebar Upe/Vpe without modifying t1b persistence."""
-    replacements = [
+    """Keep Remote (cloud) sessions visible in sidebar without modifying persistence."""
+    v242_replacements = [
         (
             'return h.summary.cloud?!!k&&c.has(k):g||!k||k==="outside-of-project"?!0:b.has(k)})}',
             'return h.summary.cloud?!0:g||!k||k==="outside-of-project"?!0:b.has(k)})}',
-            "Upe cloud filter",
+            "Upe cloud filter (2.42)",
         ),
         (
             'let G=new Map,I=new Map,M=new Map;for(let S of d){let T=S.summary.trajectoryMetadata?.projectId;if(!T||T==="outside-of-project")continue;if(!F.has(T)){let X=Aj(S.summary).at(0);if(!X)continue;',
             'let G=new Map,I=new Map,M=new Map,rc=[];for(let S of d){let T=S.summary.trajectoryMetadata?.projectId;if(!T||T==="outside-of-project"){S.summary.cloud&&rc.push(S.cascadeId);continue}if(!F.has(T)){let X=Aj(S.summary).at(0);if(!X){S.summary.cloud&&rc.push(S.cascadeId);continue}',
-            "Vpe cloud fallback collector",
+            "Vpe cloud fallback collector (2.42)",
         ),
         (
             'offline:!0,emptyLabel:R})))}else if(b==="location"&&z){',
             'offline:!0,emptyLabel:R})));if(rc.length>0){let K=chrome.i18n.getMessage("3448530117479187501");E.push({id:"location-cloud",label:x&&x!=="Remote"?x:K,dataTitle:x??"Remote",items:rc,icon:Lpe})}}else if(b==="location"&&z){',
-            "Vpe Remote fallback group",
+            "Vpe Remote fallback group (2.42)",
         ),
     ]
+    v243_replacements = [
+        (
+            'return l?.cloud?!(!m||!d.has(m)):k||!m||m==="outside-of-project"||c.has(m)})}',
+            'return l?.cloud?!0:k||!m||m==="outside-of-project"||c.has(m)})}',
+            "Aze cloud filter (2.43)",
+        ),
+        (
+            'let O=new Map,P=new Map,Q=new Map;for(let W=0;W<d.length;W++){let Z=d[W],Y=f[Z],ba=Y?.projectId;if(!ba||ba==="outside-of-project")continue;',
+            'let O=new Map,P=new Map,Q=new Map,rc=[];for(let W=0;W<d.length;W++){let Z=d[W],Y=f[Z],ba=Y?.projectId;if(!ba||ba==="outside-of-project"){Y?.cloud&&rc.push(Z);continue}',
+            "project/repo cloud fallback collector (2.43)",
+        ),
+        (
+            'if(!L.has(ba)){let ja=Y?.workspaceUri;if(!ja)continue;',
+            'if(!L.has(ba)){let ja=Y?.workspaceUri;if(!ja){Y?.cloud&&rc.push(Z);continue}',
+            "project/repo unknown-project cloud fallback (2.43)",
+        ),
+        (
+            'offline:!0,...(ba?{headerOnly:!0}:{emptyLabel:X})})))}else if(b==="location"&&G){',
+            'offline:!0,...(ba?{headerOnly:!0}:{emptyLabel:X})})));if(rc.length>0){let K2=chrome.i18n.getMessage("3448530117479187501");K.push({id:"location-cloud",label:B&&B!=="Remote"?B:K2,dataTitle:B??"Remote",items:rc,icon:pze})}}else if(b==="location"&&G){',
+            "project/repo Remote fallback group (2.43)",
+        ),
+    ]
+    is_v243 = any(old in content or new in content for old, new, _ in v243_replacements[:1])
+    replacements = v243_replacements if is_v243 else v242_replacements
     changed = False
     for old, new, label in replacements:
         if new in content:
@@ -983,14 +1007,23 @@ def patch_admin_controls_recovery(content):
     acct_pat = re.compile(
         r'([A-Za-z0-9_$]+)=([A-Za-z0-9_$]+)\?\.accountKey===([A-Za-z0-9_$]+)\?"loaded":([A-Za-z0-9_$]+)===\3\?"failed":"loading";'
     )
-    acct_m = acct_pat.search(win)
+    acct_pat_243 = re.compile(
+        r'([A-Za-z0-9_$]+)=[A-Za-z0-9_$]+===[A-Za-z0-9_$]+\?"failed":[A-Za-z0-9_$]+\?"loaded":[A-Za-z0-9_$]+===[A-Za-z0-9_$]+\?"failed":"loading";'
+    )
+    acct_m = acct_pat.search(win) or acct_pat_243.search(win)
     acct_status_var = acct_m.group(1) if acct_m else None
     has_listener = '"agy:network-online"' in win
     has_retry = bool(
         acct_status_var
-        and re.search(
-            rf'var [A-Za-z0-9_$]+=[A-Za-z0-9_$]+==="failed"\|\|{re.escape(acct_status_var)}==="failed"\|\|',
-            win,
+        and (
+            re.search(
+                rf'var [A-Za-z0-9_$]+=[A-Za-z0-9_$]+==="failed"\|\|{re.escape(acct_status_var)}==="failed"\|\|',
+                win,
+            )
+            or re.search(
+                rf'[A-Za-z0-9_$]+=\([A-Za-z0-9_$]+==="failed"\|\|{re.escape(acct_status_var)}==="failed"\|\|',
+                win,
+            )
         )
     )
     if has_listener and has_retry:
@@ -1020,11 +1053,20 @@ def patch_admin_controls_recovery(content):
             retry_pat2 = re.compile(
                 r'(var [A-Za-z0-9_$]+=([A-Za-z0-9_$]+)==="failed"\|\|)([A-Za-z0-9_$]+)(;\s*\(0,[A-Za-z0-9_$]+\.useEffect\)\(\(\)=>\{\s*if\([A-Za-z0-9_$]+\)\{\s*var [A-Za-z0-9_$]+=\s*setInterval\(\(\)=>\s*\{\s*[A-Za-z0-9_$]+\(\)\s*\},\s*3E4\))'
             )
+            retry_pat_243 = re.compile(
+                r'([A-Za-z0-9_$]+=\([A-Za-z0-9_$]+==="failed"\|\|)([A-Za-z0-9_$]+\)&&![A-Za-z0-9_$]+&&[A-Za-z0-9_$]+,)'
+            )
             new_win, n2 = retry_pat2.subn(
                 rf'\1{acct_status_var}==="failed"||\3\4',
                 win,
                 count=1,
             )
+            if not n2:
+                new_win, n2 = retry_pat_243.subn(
+                    rf'\1{acct_status_var}==="failed"||\2',
+                    win,
+                    count=1,
+                )
             if n2:
                 win = new_win
                 changed = True

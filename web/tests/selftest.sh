@@ -2428,7 +2428,7 @@ assert(idx !== -1, 'AdminControlsContext anchor missing');
 const win = mainJs.slice(idx, idx + 2000);
 assert(win.includes('window.addEventListener("agy:network-online"'), 'missing agy:network-online listener in AdminControlsContext');
 assert(win.includes('window.addEventListener("agy:stream-recover"'), 'missing agy:stream-recover listener in AdminControlsContext');
-assert(/var [A-Za-z0-9_$]+=[A-Za-z0-9_$]+==="failed"\|\|[A-Za-z0-9_$]+==="failed"\|\|/.test(win), 'missing accountFetchStatus==="failed" in AdminControlsContext retry condition');
+assert(/(?:var )?[A-Za-z0-9_$]+=\(?[A-Za-z0-9_$]+==="failed"\|\|[A-Za-z0-9_$]+==="failed"\|\|/.test(win), 'missing accountFetchStatus==="failed" in AdminControlsContext retry condition');
 EOF
 fi
 
