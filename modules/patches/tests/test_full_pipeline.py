@@ -19,8 +19,8 @@ import fetch_core
 import pipeline
 import extractor
 
-EXPECTED_FINAL_SHA = "7af5e207b31cd1e849ab97570f2ced872ebf36215fad55ba961519b42857487c"
-EXPECTED_NO_GATES_SHA = "ae7c64c0c2cc54b0909853b2c7c46d481aff2be27e8160d78ac5912d21d8daa0"
+EXPECTED_FINAL_SHA = "0eb458e8f84ae6da4528ae164fff7a12fb13c94d9c5fb92cb963d2ebfa8d26c1"
+EXPECTED_NO_GATES_SHA = "854233cdadde5ff7eabee65a53e40c6a812f80b99a0be31fa87455cdefcd0a82"
 
 class TestFullPipeline(unittest.TestCase):
     def setUp(self):
