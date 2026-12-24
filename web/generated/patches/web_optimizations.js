@@ -424,7 +424,11 @@ function installStreaming(win, doc) {
       var children = list.children;
       var count = 0;
       var vpRect = viewport.getBoundingClientRect();
+      var toRemove = [];
+      var toSetHeight = [];
+      var toFinalize = [];
 
+      // Phase 1: Batch all layout reads before any DOM writes to avoid layout thrashing.
       for (var i = 0; i < children.length; i++) {
         var el = children[i];
         if (!el || el.nodeType !== 1) continue;
@@ -437,7 +441,7 @@ function installStreaming(win, doc) {
           hasInteractiveOverlay(el)
         ) {
           if (el.hasAttribute('data-agy-turn')) {
-            el.removeAttribute('data-agy-turn');
+            toRemove.push(el);
           }
           continue;
         }
@@ -450,7 +454,7 @@ function installStreaming(win, doc) {
             var prevVis = heightMap.get(el);
             if (!prevVis || Math.abs(visH - prevVis) > 4) {
               heightMap.set(el, visH);
-              el.style.setProperty('--agy-turn-h', visH + 'px');
+              toSetHeight.push([el, visH]);
             }
           }
           continue;
@@ -461,16 +465,27 @@ function installStreaming(win, doc) {
           var liveH = Math.round(el.offsetHeight || rect.height);
           if (liveH >= 24 && heightMap) {
             heightMap.set(el, liveH);
-            el.style.setProperty('--agy-turn-h', liveH + 'px');
+            toSetHeight.push([el, liveH]);
             measuredH = liveH;
           }
         }
         if (measuredH >= 24) {
           if (el.getAttribute('data-agy-turn') !== 'final') {
-            el.setAttribute('data-agy-turn', 'final');
+            toFinalize.push(el);
           }
           count += 1;
         }
+      }
+
+      // Phase 2: Apply all DOM/style mutations in one write pass.
+      for (var r = 0; r < toRemove.length; r++) {
+        toRemove[r].removeAttribute('data-agy-turn');
+      }
+      for (var h = 0; h < toSetHeight.length; h++) {
+        toSetHeight[h][0].style.setProperty('--agy-turn-h', toSetHeight[h][1] + 'px');
+      }
+      for (var f = 0; f < toFinalize.length; f++) {
+        toFinalize[f].setAttribute('data-agy-turn', 'final');
       }
       STATS.finalizedTurns = count;
     } catch (e) {}
