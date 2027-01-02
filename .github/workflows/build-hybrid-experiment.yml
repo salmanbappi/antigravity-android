@@ -4,9 +4,6 @@ on:
   push:
     branches:
       - exp/kotlin-hybrid-ui
-    paths:
-      - 'hybrid/**'
-      - '.github/workflows/build-hybrid-experiment.yml'
   workflow_dispatch:
 
 permissions:
