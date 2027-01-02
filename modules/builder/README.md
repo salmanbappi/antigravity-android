@@ -7,7 +7,7 @@
 
 ## 1. Architecture Overview
 
-The Antigravity APK builds independently of Gradle, AGP, and Kotlin/Groovy daemons. [`build_apk.sh`](build_apk.sh) orchestrates atomic build stages driving low-level Android SDK tools (`aapt`, `javac`, `d8`/`r8`, `zipalign`, `apksigner`) alongside focused Python helpers.
+The Antigravity APK builds independently of Gradle, AGP, and daemon processes. [`build_apk.sh`](build_apk.sh) orchestrates atomic build stages driving low-level Android SDK tools (`aapt`, `kotlinc`, `javac`, `d8`/`r8`, `zipalign`, `apksigner`) alongside focused Python helpers, auto-locating JDK 17 under `$PREFIX/lib/jvm/java-17-openjdk` when `java`/`javac` are not already on `PATH`.
 
 ### Pipeline Diagram
 
@@ -25,8 +25,8 @@ flowchart TD
     end
 
     subgraph Bytecode & Dexing
-        GenDir & Src --> JavaArg[@build/java_sources.txt]
-        JavaArg --> P03[03_compile_java.sh: javac]
+        GenDir & Src --> JavaArg[@build/kotlin_all_inputs.txt / @build/java_sources.txt]
+        JavaArg --> P03[03_compile_java.sh: kotlinc + javac]
         P03 -->|*.class| ObjDir[build/obj]
         ObjDir --> ClassArg[@build/class_files.txt]
         ClassArg --> P04[04_dex.sh: D8 via r8.jar]
@@ -59,8 +59,8 @@ flowchart TD
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **01** | [`01_gen_config.py`](01_gen_config.py) | Python 3 | `config/app.env`, `AndroidManifest.xml` | `build/gen/**/BuildConfig.java`, `build/res/values/gen.xml`, `build/AndroidManifest.xml` | Generates constants, ports, and dev-aware manifest inside `build/` without dirtying git |
 | **02** | [`02_r_java.sh`](02_r_java.sh) | `aapt` | `AndroidManifest.xml`, `res/`, `build/res/`, `android.jar` | `build/gen/**/R.java` | Compiles resource IDs using resource overlay, skipping duplicate `aapt` in release builds |
-| **03** | [`03_compile_java.sh`](03_compile_java.sh) | `javac` | `@build/java_sources.txt`, `android.jar` | `build/obj/**/*.class` | Compiles Java sources via `@argfile` (`ARG_MAX` safe) |
-| **04** | [`04_dex.sh`](04_dex.sh) | `D8` (`tools/r8.jar`) | `@build/class_files.txt`, `android.jar` | `build/dex/classes.dex` | Converts `.class` bytecode to `classes.dex` via D8 `@argfile` |
+| **03** | [`03_compile_java.sh`](03_compile_java.sh) | `kotlinc` + `javac` | `@build/kotlin_all_inputs.txt`, `@build/java_sources.txt`, `android.jar`, `kotlin-stdlib` | `build/obj/**/*.class` | Compiles Kotlin sources (`-jvm-target 1.8 -no-stdlib` when `firebase_deps` provides `kotlin-stdlib`) and Java/generated sources via `@argfile` (`ARG_MAX` safe) |
+| **04** | [`04_dex.sh`](04_dex.sh) | `D8` (`tools/r8.jar`) | `@build/class_files.txt`, `android.jar`, `firebase_deps` | `build/dex/classes.dex` | Converts `.class` bytecode to `classes.dex` via D8 `@argfile`, avoiding duplicate `kotlin-stdlib` JARs |
 | **05** | [`05_stage_assets.py`](05_stage_assets.py) | Python 3 + `modules/runner` | Patched core runtime, `web/`, `env/dist/env` | `build/staging/assets/` | Builds and stages verified runtime, web, and env assets |
 | **06** | [`06_package.sh`](06_package.sh) | `aapt` + `zipfile` | Resources + overlay `build/res`, manifest, `classes.dex`, `staging/assets/` | `build/unaligned.apk` | Creates base APK package and injects `classes.dex` + assets |
 | **07** | [`align.py`](align.py) | `zipalign` / Python | `build/unaligned.apk` | `build/aligned.apk` | 4-byte ZIP entry alignment (4096-byte for `.so`) for `mmap()` |
@@ -82,12 +82,15 @@ flowchart TD
 - Runs `aapt package -m -J <gen_dir>` with `-S "$BUILD_DIR/res" -S "$RES_DIR" --auto-add-overlay`.
 - Skips duplicate second `aapt` pass for `com.agy` release builds; for dev (`com.agy.dev`), also generates compatibility `com.agy.R` via `--custom-package com.agy`.
 
-### Stage 03: Java Compilation (`03_compile_java.sh`)
-- Collects Java sources (`app/src/main/java` + `build/gen`) into `@$BUILD_DIR/java_sources.txt` to avoid Linux `ARG_MAX` overflow.
-- Compiles with `javac -encoding UTF-8 -source 1.8 -target 1.8 -cp tools/android.jar @$BUILD_DIR/java_sources.txt`.
+### Stage 03: Kotlin & Java Compilation (`03_compile_java.sh`)
+- Auto-locates JDK 17 under `$PREFIX/lib/jvm/java-17-openjdk` if `javac` is not on `PATH`.
+- When `.kt` files are present under `app/src/main/java`, collects `.kt`, `.java`, and generated `.java` sources into `@$BUILD_DIR/kotlin_all_inputs.txt` and runs `kotlinc -jvm-target 1.8 -Xno-call-assertions -Xno-param-assertions -nowarn`, passing `-no-stdlib` and reusing `cache/firebase_deps/jars/*kotlin-stdlib*.jar` when available to prevent duplicate classes during dexing.
+- Collects remaining Java and generated `R`/`BuildConfig` sources into `@$BUILD_DIR/java_sources.txt` and compiles them with `javac -encoding UTF-8 -source 1.8 -target 1.8`.
 
 ### Stage 04: D8 Dexing (`04_dex.sh`)
+- Auto-locates JDK 17 under `$PREFIX/lib/jvm/java-17-openjdk` if `java` is not on `PATH`.
 - Lists `.class` files in `@$BUILD_DIR/class_files.txt` and builds `classes.dex` using standalone D8 (`com.android.tools.r8.D8` in `tools/r8.jar`) with `--min-api 24`, passing `--release` for standard builds and `--debug` when `DEV_MODE=1`.
+- Includes `cache/firebase_deps/jars/*.jar` and appends `kotlin-stdlib.jar` from `$KOTLIN_HOME`/`$PREFIX/opt/kotlin` only if `firebase_deps` did not already supply `*kotlin-stdlib*.jar`.
 
 ### Stage 05: Asset Staging (`05_stage_assets.py`)
 - Stages three asset groups into `build/staging/assets/`:
@@ -118,8 +121,9 @@ flowchart TD
 | :--- | :--- | :--- | :--- |
 | **Python** | 3.8+ | Config generation, asset staging, packaging, Python ZipAlign | System `$PATH` |
 | **aapt** | v0.2+ (v1) | XML compilation, resource IDs, APK skeleton | System `$PATH` |
-| **javac** | OpenJDK 8 / 11 / 17 | Compiles `.java` -> `.class` | System `$PATH` |
-| **java** | JRE 8+ | Runs R8/D8 | System `$PATH` |
+| **kotlinc** | Kotlin 2.x | Compiles `.kt` -> `.class` (reusing `firebase_deps` `kotlin-stdlib`) | System `$PATH` |
+| **javac** | OpenJDK 8 / 11 / 17 | Compiles `.java` -> `.class` (auto-detected in `$PREFIX/lib/jvm/java-17-openjdk`) | System `$PATH` / `$PREFIX` |
+| **java** | JRE 8+ | Runs R8/D8 (auto-detected in `$PREFIX/lib/jvm/java-17-openjdk`) | System `$PATH` / `$PREFIX` |
 | **r8.jar** | Android R8/D8 | DEX compiler (`bytecode -> classes.dex`) | `tools/r8.jar` |
 | **android.jar** | API 24+ (currently API 28) | Android Framework stub classes | `tools/android.jar` |
 | **zipalign** | Any (optional) | Native 4-byte ZIP alignment | System `$PATH` |

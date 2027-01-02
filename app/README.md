@@ -1,6 +1,6 @@
 # Antigravity Android Layer Architecture (`app/`)
 
-The `app/` module is the native Android host shell for **Antigravity v2.4+ (Android ARM64, Bionic + Glibc userspace, `targetSdk 28` / `minSdk 24`)**.
+The `app/` module is the native Android host shell for **Antigravity v2.4+ (Android ARM64, Bionic + Glibc userspace, `targetSdk 28` / `minSdk 24`)**. On `exp/kotlin-hybrid-ui`, all 137 source files under `app/src/main/java/com/agy/` are written in Kotlin (0 `.java` files), compiled by `kotlinc` alongside generated Java `R`/`BuildConfig` sources in `modules/builder/`.
 
 It manages launching and supervising the Go `language_server` core, providing a hardened Chromium WebView UI container, running the local HTTP System Gateway Server, and integrating with Android OS features (notifications, wake locks, clipboard, storage, Root, and Shizuku/`rish`).
 
@@ -135,7 +135,7 @@ The core binary (`language_server`) is compiled for Linux/Glibc and runs on Andr
 `AndroidBridge` exposes a tightly scoped `@JavascriptInterface`:
 
 - **Token-Gated Mutation APIs:** State-mutating and sensitive methods (`onUiReady`, `onUiError`, `openDirectoryPicker`, `setTheme`, `setThemeByUser`, `onVisualThemeChanged`, `setDesktopMode`, `setTextZoom`, `relaunchApp`, `saveBlob`, `notifyAgentEvent`, `notifyAgentEventRich`, `acquireWakeLease`, `setAgentTurnActive`, `tryClaimMcpRefresh`, `releaseMcpRefresh`, `markMcpServerReady`, `resetMcpBackoff`, `openNotificationSettings`, `hasClipboardImage`, `requestClipboardImagePaste`, `readClipboardImage`, `startGitHubDeviceAuth`, `pollGitHubDeviceAuth`, `openGitHubDevicePage`, `copyGitHubDeviceCode`, `deleteProjectFolder`) require `blobBridgeToken` verified with constant-time `MessageDigest.isEqual`. GitHub Device Flow (`com.agy.oauth.GitHubDeviceAuth`) talks strictly to `https://github.com/login/device/code` and `https://github.com/login/oauth/access_token`, locks browser launch to `https://github.com/login/device`, and never logs access tokens or device codes. `com.agy.fs.ProjectFolderDeleter` validates local targets against strict canonical-path, no-follow symlink (`Os.lstat`), and protected-root rules before deleting asynchronously.
-- **Execution Isolation:** Arbitrary shell and root execution are excluded from `AndroidBridge`. Native root (`RootBridge`, `RootResilience`) stays in Java and shell helpers (`agy-root`, `su`, `sudo`, `agy-sys`), and `SplashController` destroys its `WebView` (`destroy()`) on `dismiss()`.
+- **Execution Isolation:** Arbitrary shell and root execution are excluded from `AndroidBridge`. Native root (`RootBridge`, `RootResilience`) stays in Kotlin and shell helpers (`agy-root`, `su`, `sudo`, `agy-sys`), and `SplashController` destroys its `WebView` (`destroy()`) on `dismiss()`.
 
 ### 2.5. Dynamic Launcher Icons & Themes (`com.agy.theme`)
 

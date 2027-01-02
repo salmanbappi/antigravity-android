@@ -12,6 +12,7 @@ import kotlinx.serialization.json.putJsonObject
 import java.util.UUID
 
 data class AgentStreamEvent(
+    val trajectoryId: String,
     val status: String,
     val fullyIdle: Boolean,
     val totalLength: Int,
@@ -51,7 +52,7 @@ class AntigravityRepository(
     ): String {
         val body = buildJsonObject {
             if (!workspaceUri.isNullOrBlank()) {
-                putJsonArray("workspaceUris") { add(kotlinx.serialization.json.JsonPrimitive(workspaceUri)) }
+                putJsonArray("workspaceUris") { add(JsonPrimitive(workspaceUri)) }
             }
             val modelEnum = model?.rawModelOrAlias?.get("model")
             if (modelEnum != null) {
@@ -93,6 +94,67 @@ class AntigravityRepository(
         client.unary(service, "CancelCascadeInvocation", body)
     }
 
+    suspend fun deleteConversation(cascadeId: String) {
+        val body = buildJsonObject { put("cascadeId", cascadeId) }.toString()
+        client.unary(service, "DeleteCascadeTrajectory", body)
+    }
+
+    suspend fun updateAnnotations(
+        cascadeId: String,
+        pinned: Boolean? = null,
+        archived: Boolean? = null,
+        title: String? = null,
+    ) {
+        val body = buildJsonObject {
+            put("cascadeId", cascadeId)
+            put("mergeAnnotations", true)
+            putJsonObject("annotations") {
+                if (pinned != null) put("pinned", pinned)
+                if (archived != null) put("archived", archived)
+                if (title != null) put("title", title)
+            }
+        }.toString()
+        client.unary(service, "UpdateConversationAnnotations", body)
+    }
+
+    suspend fun respondToInteraction(
+        cascadeId: String,
+        trajectoryId: String,
+        interaction: PendingInteraction,
+        allow: Boolean,
+    ) {
+        val body = buildJsonObject {
+            put("cascadeId", cascadeId)
+            putJsonObject("interaction") {
+                put("trajectoryId", trajectoryId)
+                put("stepIndex", interaction.stepIndex)
+                when (interaction.kind) {
+                    InteractionKind.PERMISSION -> putJsonObject("permission") {
+                        put("allow", allow)
+                    }
+                    InteractionKind.RUN_COMMAND -> putJsonObject("runCommand") {
+                        put("confirm", allow)
+                        interaction.proposedCommand?.let {
+                            put("proposedCommandLine", it)
+                            put("submittedCommandLine", it)
+                        }
+                    }
+                    InteractionKind.FILE_PERMISSION -> putJsonObject("filePermission") {
+                        put("allow", allow)
+                        interaction.fileUri?.let { put("absolutePathUri", it) }
+                    }
+                    InteractionKind.MCP -> putJsonObject("mcp") {
+                        put("confirm", allow)
+                    }
+                    InteractionKind.APPROVAL -> putJsonObject("approvalInteraction") {
+                        put("confirm", allow)
+                    }
+                }
+            }
+        }.toString()
+        client.unary(service, "HandleCascadeUserInteraction", body)
+    }
+
     fun streamAgentState(conversationId: String): Flow<AgentStreamEvent> {
         val body = buildJsonObject {
             put("conversationId", conversationId)
@@ -100,6 +162,7 @@ class AntigravityRepository(
         }.toString()
         return client.serverStream(service, "StreamAgentStateUpdates", body).map { envelope ->
             val update = envelope.obj("update") ?: JsonObject(emptyMap())
+            val trajectoryId = update.str("trajectoryId", "trajectory_id").orEmpty()
             val status = update.str("status").orEmpty()
             val fullyIdle = update.bool("fullyIdle", "fully_idle") ?: false
             val stepsUpdate = update
@@ -119,6 +182,7 @@ class AntigravityRepository(
             }
 
             AgentStreamEvent(
+                trajectoryId = trajectoryId,
                 status = status,
                 fullyIdle = fullyIdle,
                 totalLength = totalLength,

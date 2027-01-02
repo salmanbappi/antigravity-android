@@ -8,6 +8,7 @@ import com.agy.hybrid.data.ChatStep
 import com.agy.hybrid.data.ConnectClient
 import com.agy.hybrid.data.ConversationSummary
 import com.agy.hybrid.data.ModelOption
+import com.agy.hybrid.data.PendingInteraction
 import com.agy.hybrid.data.WorkspaceItem
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -22,9 +23,11 @@ import java.util.TreeMap
 data class HybridUiState(
     val config: CoreConfig = CoreConfig(),
     val conversations: List<ConversationSummary> = emptyList(),
+    val searchQuery: String = "",
     val workspaces: List<WorkspaceItem> = emptyList(),
     val models: List<ModelOption> = emptyList(),
     val selectedConversationId: String? = null,
+    val activeTrajectoryId: String = "",
     val selectedWorkspaceUri: String? = null,
     val selectedModel: ModelOption? = null,
     val steps: List<ChatStep> = emptyList(),
@@ -35,6 +38,7 @@ data class HybridUiState(
     val isConnected: Boolean = false,
     val showWebFallback: Boolean = false,
     val showConnectionDialog: Boolean = false,
+    val pendingDelete: ConversationSummary? = null,
     val errorMessage: String? = null,
 ) {
     val activeTitle: String
@@ -44,6 +48,17 @@ data class HybridUiState(
     val isRunning: Boolean
         get() = runStatus.contains("RUNNING", ignoreCase = true) ||
             runStatus.contains("EXECUTING", ignoreCase = true)
+
+    val visibleConversations: List<ConversationSummary>
+        get() {
+            val q = searchQuery.trim()
+            return conversations.filter { convo ->
+                if (convo.archived && q.isEmpty()) return@filter false
+                q.isEmpty() ||
+                    convo.title.contains(q, ignoreCase = true) ||
+                    convo.projectLabel.contains(q, ignoreCase = true)
+            }
+        }
 }
 
 class HybridViewModel(
@@ -78,6 +93,10 @@ class HybridViewModel(
         _state.update { it.copy(showWebFallback = show) }
     }
 
+    fun onSearchQueryChanged(query: String) {
+        _state.update { it.copy(searchQuery = query) }
+    }
+
     fun onComposerChanged(text: String) {
         _state.update { it.copy(composerText = text) }
     }
@@ -90,6 +109,10 @@ class HybridViewModel(
         _state.update { it.copy(selectedModel = model) }
     }
 
+    fun requestDeleteConversation(convo: ConversationSummary?) {
+        _state.update { it.copy(pendingDelete = convo) }
+    }
+
     fun clearError() {
         _state.update { it.copy(errorMessage = null) }
     }
@@ -100,6 +123,7 @@ class HybridViewModel(
         _state.update {
             it.copy(
                 selectedConversationId = null,
+                activeTrajectoryId = "",
                 steps = emptyList(),
                 runStatus = "",
                 errorMessage = null,
@@ -153,6 +177,7 @@ class HybridViewModel(
         _state.update {
             it.copy(
                 selectedConversationId = conversationId,
+                activeTrajectoryId = conversationId,
                 steps = emptyList(),
                 runStatus = "",
                 showWebFallback = false,
@@ -177,6 +202,7 @@ class HybridViewModel(
                         }
                         _state.update {
                             it.copy(
+                                activeTrajectoryId = event.trajectoryId.ifBlank { it.activeTrajectoryId },
                                 steps = stepMap.values.toList(),
                                 runStatus = if (event.status.isNotBlank()) event.status else it.runStatus,
                                 isConnected = true,
@@ -211,7 +237,7 @@ class HybridViewModel(
                         workspaceUri = snapshot.selectedWorkspaceUri,
                         model = snapshot.selectedModel,
                     )
-                    _state.update { it.copy(selectedConversationId = created) }
+                    _state.update { it.copy(selectedConversationId = created, activeTrajectoryId = created) }
                     subscribeToConversation(created)
                     created
                 }
@@ -229,6 +255,61 @@ class HybridViewModel(
                     )
                 }
             }
+        }
+    }
+
+    fun respondToInteraction(interaction: PendingInteraction, allow: Boolean) {
+        val snapshot = _state.value
+        val cascadeId = snapshot.selectedConversationId ?: return
+        val trajectoryId = snapshot.activeTrajectoryId.ifBlank { cascadeId }
+        viewModelScope.launch {
+            runCatching {
+                repository.respondToInteraction(cascadeId, trajectoryId, interaction, allow)
+            }.onSuccess {
+                stepMap[interaction.stepIndex]?.let { existing ->
+                    stepMap[interaction.stepIndex] = existing.copy(pendingInteraction = null)
+                    _state.update { it.copy(steps = stepMap.values.toList()) }
+                }
+            }.onFailure { err ->
+                _state.update { it.copy(errorMessage = err.message ?: "Failed to respond to approval") }
+            }
+        }
+    }
+
+    fun togglePinned(convo: ConversationSummary) {
+        viewModelScope.launch {
+            runCatching {
+                repository.updateAnnotations(convo.id, pinned = !convo.pinned)
+            }.onSuccess { refreshConversationsQuietly() }
+                .onFailure { err -> _state.update { it.copy(errorMessage = err.message ?: "Failed to update pin") } }
+        }
+    }
+
+    fun archiveConversation(convo: ConversationSummary) {
+        viewModelScope.launch {
+            runCatching {
+                repository.updateAnnotations(convo.id, archived = !convo.archived)
+            }.onSuccess {
+                if (!convo.archived && _state.value.selectedConversationId == convo.id) {
+                    startNewConversation()
+                }
+                refreshConversationsQuietly()
+            }.onFailure { err -> _state.update { it.copy(errorMessage = err.message ?: "Failed to archive") } }
+        }
+    }
+
+    fun confirmDeleteConversation() {
+        val target = _state.value.pendingDelete ?: return
+        _state.update { it.copy(pendingDelete = null) }
+        viewModelScope.launch {
+            runCatching {
+                repository.deleteConversation(target.id)
+            }.onSuccess {
+                if (_state.value.selectedConversationId == target.id) {
+                    startNewConversation()
+                }
+                refreshConversationsQuietly()
+            }.onFailure { err -> _state.update { it.copy(errorMessage = err.message ?: "Failed to delete") } }
         }
     }
 

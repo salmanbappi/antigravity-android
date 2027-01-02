@@ -92,6 +92,12 @@ if [ "$FAST_BUILD" = "1" ]; then
 fi
 echo "============================================================"
 
+# Locate JDK 17 if java/javac are not already on PATH (e.g., Android userspace).
+if ! command -v javac >/dev/null 2>&1 && [ -n "${PREFIX:-}" ] && [ -x "$PREFIX/lib/jvm/java-17-openjdk/bin/javac" ]; then
+    export JAVA_HOME="$PREFIX/lib/jvm/java-17-openjdk"
+    export PATH="$JAVA_HOME/bin:$PATH"
+fi
+
 # Check host tools
 for tool in python3 aapt javac java apksigner; do
     if ! command -v "$tool" >/dev/null 2>&1; then
@@ -99,6 +105,10 @@ for tool in python3 aapt javac java apksigner; do
         exit 1
     fi
 done
+if [ -n "$(find "$APP_DIR/src/main/java" -name '*.kt' -print -quit 2>/dev/null || true)" ] && ! command -v kotlinc >/dev/null 2>&1; then
+    echo "[ERROR] Missing required build tool: kotlinc" >&2
+    exit 1
+fi
 
 # Clean previous build artifacts
 echo "[*] Cleaning build directories..."

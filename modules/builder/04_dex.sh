@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
-# 04_dex.sh - Converts compiled Java bytecode into classes.dex via D8/R8.
+# 04_dex.sh - Converts compiled Java/Kotlin bytecode into classes.dex via D8/R8.
 set -euo pipefail
+
+if ! command -v java >/dev/null 2>&1 && [ -n "${PREFIX:-}" ] && [ -x "$PREFIX/lib/jvm/java-17-openjdk/bin/java" ]; then
+    export JAVA_HOME="$PREFIX/lib/jvm/java-17-openjdk"
+    export PATH="$JAVA_HOME/bin:$PATH"
+fi
 
 DEX_DIR="${1:-$BUILD_DIR/dex}"
 OBJ_DIR="${2:-$BUILD_DIR/obj}"
@@ -31,6 +36,24 @@ if [ -d "$FIREBASE_JARS_DIR" ]; then
     for jar in "$FIREBASE_JARS_DIR"/*.jar; do
         [ -f "$jar" ] && EXTRA_JARS+=("$jar")
     done
+fi
+
+# Include kotlin-stdlib only when Kotlin sources are present and firebase_deps didn't already supply it.
+HAS_FIREBASE_STDLIB="$(find "$FIREBASE_JARS_DIR" -maxdepth 1 -name '*kotlin-stdlib*.jar' -print -quit 2>/dev/null || true)"
+if [ -z "$HAS_FIREBASE_STDLIB" ] && [ -n "$(find "$PROJECT_ROOT/app/src/main/java" -name '*.kt' -print -quit 2>/dev/null || true)" ]; then
+    KOTLIN_STDLIB=""
+    if [ -n "${KOTLIN_HOME:-}" ] && [ -f "$KOTLIN_HOME/lib/kotlin-stdlib.jar" ]; then
+        KOTLIN_STDLIB="$KOTLIN_HOME/lib/kotlin-stdlib.jar"
+    elif [ -n "${PREFIX:-}" ] && [ -f "$PREFIX/opt/kotlin/lib/kotlin-stdlib.jar" ]; then
+        KOTLIN_STDLIB="$PREFIX/opt/kotlin/lib/kotlin-stdlib.jar"
+    elif command -v kotlinc >/dev/null 2>&1; then
+        KOTLINC_BIN="$(command -v kotlinc)"
+        KOTLINC_ROOT="$(cd "$(dirname "$(readlink -f "$KOTLINC_BIN" 2>/dev/null || echo "$KOTLINC_BIN")")/.." && pwd)"
+        [ -f "$KOTLINC_ROOT/lib/kotlin-stdlib.jar" ] && KOTLIN_STDLIB="$KOTLINC_ROOT/lib/kotlin-stdlib.jar"
+    fi
+    if [ -n "$KOTLIN_STDLIB" ]; then
+        EXTRA_JARS+=("$KOTLIN_STDLIB")
+    fi
 fi
 
 java -cp "$R8_JAR" com.android.tools.r8.D8 \

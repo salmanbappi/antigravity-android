@@ -27,17 +27,26 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Menu
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.OpenInBrowser
+import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Send
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DrawerValue
@@ -52,6 +61,7 @@ import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.NavigationDrawerItemDefaults
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -74,12 +84,12 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.agy.hybrid.core.CoreConfig
 import com.agy.hybrid.data.ChatStep
 import com.agy.hybrid.data.ConversationSummary
 import com.agy.hybrid.data.ModelOption
+import com.agy.hybrid.data.PendingInteraction
 import com.agy.hybrid.data.StepKind
 import com.agy.hybrid.data.WorkspaceItem
 import com.agy.hybrid.ui.theme.AgyColors
@@ -99,10 +109,12 @@ fun HybridApp(
         drawerState = drawerState,
         drawerContent = {
             SidebarDrawer(
-                conversations = state.conversations,
+                conversations = state.visibleConversations,
+                searchQuery = state.searchQuery,
                 selectedId = state.selectedConversationId,
                 isConnected = state.isConnected,
                 isLoading = state.isLoading,
+                onSearchChange = viewModel::onSearchQueryChanged,
                 onNewConversation = {
                     viewModel.startNewConversation()
                     scope.launch { drawerState.close() }
@@ -111,6 +123,9 @@ fun HybridApp(
                     viewModel.selectConversation(id)
                     scope.launch { drawerState.close() }
                 },
+                onTogglePin = viewModel::togglePinned,
+                onArchive = viewModel::archiveConversation,
+                onRequestDelete = viewModel::requestDeleteConversation,
                 onRefresh = viewModel::refreshAll,
                 onOpenConnection = {
                     scope.launch { drawerState.close() }
@@ -195,7 +210,11 @@ fun HybridApp(
                                 onOpenConnection = { viewModel.setShowConnectionDialog(true) },
                             )
                         } else {
-                            ChatFeed(steps = state.steps, modifier = Modifier.weight(1f))
+                            ChatFeed(
+                                steps = state.steps,
+                                onRespondInteraction = viewModel::respondToInteraction,
+                                modifier = Modifier.weight(1f),
+                            )
                         }
                     }
                 }
@@ -213,23 +232,46 @@ fun HybridApp(
             },
         )
     }
+
+    state.pendingDelete?.let { target ->
+        AlertDialog(
+            onDismissRequest = { viewModel.requestDeleteConversation(null) },
+            title = { Text("Delete conversation?") },
+            text = { Text("Remove \"${target.title}\" permanently from the local core.") },
+            confirmButton = {
+                TextButton(onClick = viewModel::confirmDeleteConversation) {
+                    Text("Delete", color = AgyColors.Error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { viewModel.requestDeleteConversation(null) }) {
+                    Text("Cancel")
+                }
+            },
+        )
+    }
 }
 
 @Composable
 private fun SidebarDrawer(
     conversations: List<ConversationSummary>,
+    searchQuery: String,
     selectedId: String?,
     isConnected: Boolean,
     isLoading: Boolean,
+    onSearchChange: (String) -> Unit,
     onNewConversation: () -> Unit,
     onSelectConversation: (String) -> Unit,
+    onTogglePin: (ConversationSummary) -> Unit,
+    onArchive: (ConversationSummary) -> Unit,
+    onRequestDelete: (ConversationSummary) -> Unit,
     onRefresh: () -> Unit,
     onOpenConnection: () -> Unit,
 ) {
     ModalDrawerSheet(
         drawerContainerColor = MaterialTheme.colorScheme.surface,
         drawerContentColor = MaterialTheme.colorScheme.onSurface,
-        modifier = Modifier.width(300.dp),
+        modifier = Modifier.width(308.dp),
     ) {
         Row(
             modifier = Modifier
@@ -270,59 +312,78 @@ private fun SidebarDrawer(
             modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding),
         )
 
-        Spacer(Modifier.height(8.dp))
+        OutlinedTextField(
+            value = searchQuery,
+            onValueChange = onSearchChange,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 6.dp),
+            placeholder = { Text("Search chats...") },
+            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
+            trailingIcon = if (searchQuery.isNotEmpty()) {
+                {
+                    IconButton(onClick = { onSearchChange("") }, modifier = Modifier.size(28.dp)) {
+                        Icon(Icons.Rounded.Close, contentDescription = "Clear", modifier = Modifier.size(16.dp))
+                    }
+                }
+            } else null,
+            singleLine = true,
+            shape = RoundedCornerShape(10.dp),
+        )
+
         HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 
-        val grouped = remember(conversations) { conversations.groupBy { it.projectLabel } }
+        val pinned = remember(conversations) { conversations.filter { it.pinned } }
+        val unpinnedGrouped = remember(conversations) {
+            conversations.filter { !it.pinned }.groupBy { it.projectLabel }
+        }
+
         LazyColumn(
             modifier = Modifier.weight(1f),
             contentPadding = PaddingValues(vertical = 8.dp),
         ) {
-            grouped.forEach { (project, items) ->
+            if (pinned.isNotEmpty()) {
+                item(key = "header_pinned") {
+                    SectionHeader(icon = {
+                        Icon(
+                            Icons.Rounded.PushPin,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(14.dp),
+                        )
+                    }, label = "Pinned")
+                }
+                items(pinned, key = { "pin_${it.id}" }) { item ->
+                    DrawerConversationRow(
+                        item = item,
+                        selected = item.id == selectedId,
+                        onSelect = { onSelectConversation(item.id) },
+                        onTogglePin = { onTogglePin(item) },
+                        onArchive = { onArchive(item) },
+                        onDelete = { onRequestDelete(item) },
+                    )
+                }
+            }
+
+            unpinnedGrouped.forEach { (project, items) ->
                 item(key = "header_$project") {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
+                    SectionHeader(icon = {
                         Icon(
                             Icons.Rounded.Folder,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(14.dp),
                         )
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            text = project,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                    }, label = project)
                 }
                 items(items, key = { it.id }) { item ->
-                    NavigationDrawerItem(
-                        label = {
-                            Text(
-                                text = item.title,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                        },
-                        badge = if (item.isRunning) {
-                            {
-                                Box(
-                                    modifier = Modifier
-                                        .size(7.dp)
-                                        .clip(CircleShape)
-                                        .background(AgyColors.Info),
-                                )
-                            }
-                        } else null,
+                    DrawerConversationRow(
+                        item = item,
                         selected = item.id == selectedId,
-                        onClick = { onSelectConversation(item.id) },
-                        modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding),
+                        onSelect = { onSelectConversation(item.id) },
+                        onTogglePin = { onTogglePin(item) },
+                        onArchive = { onArchive(item) },
+                        onDelete = { onRequestDelete(item) },
                     )
                 }
             }
@@ -331,8 +392,99 @@ private fun SidebarDrawer(
 }
 
 @Composable
+private fun SectionHeader(icon: @Composable () -> Unit, label: String) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        icon()
+        Spacer(Modifier.width(6.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun DrawerConversationRow(
+    item: ConversationSummary,
+    selected: Boolean,
+    onSelect: () -> Unit,
+    onTogglePin: () -> Unit,
+    onArchive: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    var menuOpen by remember(item.id) { mutableStateOf(false) }
+
+    NavigationDrawerItem(
+        label = {
+            Text(
+                text = item.title,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        },
+        badge = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (item.isRunning) {
+                    Box(
+                        modifier = Modifier
+                            .size(7.dp)
+                            .clip(CircleShape)
+                            .background(AgyColors.Info),
+                    )
+                    Spacer(Modifier.width(4.dp))
+                }
+                Box {
+                    IconButton(onClick = { menuOpen = true }, modifier = Modifier.size(26.dp)) {
+                        Icon(
+                            Icons.Rounded.MoreVert,
+                            contentDescription = "Actions",
+                            modifier = Modifier.size(16.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        DropdownMenuItem(
+                            text = { Text(if (item.pinned) "Unpin" else "Pin") },
+                            onClick = {
+                                menuOpen = false
+                                onTogglePin()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(if (item.archived) "Unarchive" else "Archive") },
+                            onClick = {
+                                menuOpen = false
+                                onArchive()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Delete", color = AgyColors.Error) },
+                            onClick = {
+                                menuOpen = false
+                                onDelete()
+                            },
+                        )
+                    }
+                }
+            }
+        },
+        selected = selected,
+        onClick = onSelect,
+        modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding),
+    )
+}
+
+@Composable
 private fun ChatFeed(
     steps: List<ChatStep>,
+    onRespondInteraction: (PendingInteraction, Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
@@ -349,35 +501,38 @@ private fun ChatFeed(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         items(steps, key = { "${it.index}_${it.kind}" }) { step ->
-            StepCard(step = step)
+            StepCard(step = step, onRespondInteraction = onRespondInteraction)
         }
     }
 }
 
 @Composable
-private fun StepCard(step: ChatStep) {
+private fun StepCard(
+    step: ChatStep,
+    onRespondInteraction: (PendingInteraction, Boolean) -> Unit,
+) {
     var showThinking by remember(step.index) { mutableStateOf(false) }
 
-    when (step.kind) {
-        StepKind.USER -> {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
-                ) {
-                    Text(
-                        text = step.text,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onBackground,
-                    )
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        when (step.kind) {
+            StepKind.USER -> {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
+                    ) {
+                        Text(
+                            text = step.text,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onBackground,
+                        )
+                    }
                 }
             }
-        }
 
-        StepKind.AGENT, StepKind.NOTIFY -> {
-            Column(modifier = Modifier.fillMaxWidth()) {
+            StepKind.AGENT, StepKind.NOTIFY -> {
                 if (step.thinking.isNotBlank()) {
                     Row(
                         modifier = Modifier
@@ -401,9 +556,7 @@ private fun StepCard(step: ChatStep) {
                     }
                     AnimatedVisibility(visible = showThinking) {
                         Surface(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(bottom = 6.dp),
+                            modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(10.dp),
                             color = MaterialTheme.colorScheme.surface,
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
@@ -418,78 +571,134 @@ private fun StepCard(step: ChatStep) {
                     }
                 }
                 if (step.text.isNotBlank()) {
-                    Text(
-                        text = step.text,
-                        style = MaterialTheme.typography.bodyMedium,
-                        lineHeight = 21.sp,
-                        color = MaterialTheme.colorScheme.onBackground,
-                    )
+                    MarkdownText(markdown = step.text)
                 }
                 if (step.label.isNotBlank()) {
                     Text(
                         text = step.label,
-                        modifier = Modifier.padding(top = 4.dp),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
-        }
 
-        StepKind.TOOL -> {
-            Surface(
-                shape = RoundedCornerShape(10.dp),
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 10.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+            StepKind.TOOL -> {
+                val icon = when (step.label) {
+                    "run_command" -> Icons.Rounded.Terminal
+                    "view_file" -> Icons.Rounded.Description
+                    "write_to_file" -> Icons.Rounded.Edit
+                    "list_directory" -> Icons.Rounded.Folder
+                    "grep_search", "find" -> Icons.Rounded.Search
+                    "search_web", "read_url" -> Icons.Rounded.Public
+                    "mcp_tool" -> Icons.Rounded.Extension
+                    else -> Icons.Rounded.Code
+                }
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                 ) {
-                    Icon(
-                        imageVector = if (step.label == "run_command") Icons.Rounded.Terminal else Icons.Rounded.Code,
-                        contentDescription = null,
-                        tint = AgyColors.Info,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Spacer(Modifier.width(8.dp))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            tint = AgyColors.Info,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = step.text,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            fontFamily = FontFamily.Monospace,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                }
+            }
+
+            StepKind.ERROR -> {
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = AgyColors.Error.copy(alpha = 0.14f),
+                    border = BorderStroke(1.dp, AgyColors.Error.copy(alpha = 0.45f)),
+                ) {
                     Text(
                         text = step.text,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        fontFamily = FontFamily.Monospace,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(10.dp),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = AgyColors.Error,
                     )
                 }
             }
-        }
 
-        StepKind.ERROR -> {
-            Surface(
-                shape = RoundedCornerShape(10.dp),
-                color = AgyColors.Error.copy(alpha = 0.14f),
-                border = BorderStroke(1.dp, AgyColors.Error.copy(alpha = 0.45f)),
-            ) {
+            StepKind.OTHER -> {
                 Text(
                     text = step.text,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(10.dp),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = AgyColors.Error,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
 
-        StepKind.OTHER -> {
-            Text(
-                text = step.text,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+        step.pendingInteraction?.let { interaction ->
+            ApprovalCard(
+                interaction = interaction,
+                onAllow = { onRespondInteraction(interaction, true) },
+                onDeny = { onRespondInteraction(interaction, false) },
             )
+        }
+    }
+}
+
+@Composable
+private fun ApprovalCard(
+    interaction: PendingInteraction,
+    onAllow: () -> Unit,
+    onDeny: () -> Unit,
+) {
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = AgyColors.Warning.copy(alpha = 0.10f),
+        border = BorderStroke(1.dp, AgyColors.Warning.copy(alpha = 0.45f)),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                text = interaction.title,
+                style = MaterialTheme.typography.titleSmall,
+                color = AgyColors.Warning,
+                fontWeight = FontWeight.SemiBold,
+            )
+            if (interaction.detail.isNotBlank()) {
+                Text(
+                    text = interaction.detail,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontFamily = if (interaction.proposedCommand != null) FontFamily.Monospace else FontFamily.Default,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    maxLines = 4,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = onAllow,
+                    colors = ButtonDefaults.buttonColors(containerColor = AgyColors.Primary),
+                ) {
+                    Text("Allow")
+                }
+                OutlinedButton(onClick = onDeny) {
+                    Text("Deny", color = AgyColors.Error)
+                }
+            }
         }
     }
 }
