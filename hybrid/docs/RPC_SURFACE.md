@@ -1,0 +1,830 @@
+# Upstream ConnectRPC Surface (Decoded from `web/main.js`)
+
+- File descriptors decoded: **104** (errors: 0)
+- Services: **19**
+- Methods: **729** (unary: 690, server_streaming: 36, client_streaming: 3, bidi_streaming: 0)
+- Messages: **3903**
+
+## `exa.actuator_pb.ActuatorService` (4 methods)
+
+| Method | Kind | Request | Response |
+|---|---|---|---|
+| `Subscribe` | `server_streaming` | `exa.actuator_pb.SubscribeRequest` | `exa.actuator_pb.ServerMessage` |
+| `Update` | `unary` | `exa.actuator_pb.UpdateRequest` | `exa.actuator_pb.UpdateResponse` |
+| `Fulfill` | `unary` | `exa.actuator_pb.FulfillRequest` | `exa.actuator_pb.FulfillResponse` |
+| `ReportStatus` | `unary` | `exa.actuator_pb.ReportStatusRequest` | `exa.actuator_pb.ReportStatusResponse` |
+
+## `exa.analytics_pb.AnalyticsService` (7 methods)
+
+| Method | Kind | Request | Response |
+|---|---|---|---|
+| `RecordCommandUsage` | `unary` | `exa.analytics_pb.RecordCommandUsageRequest` | `exa.analytics_pb.RecordCommandUsageResponse` |
+| `RecordCompletions` | `unary` | `exa.analytics_pb.RecordCompletionsRequest` | `exa.analytics_pb.RecordCompletionsResponse` |
+| `RecordContextToPrompt` | `unary` | `exa.analytics_pb.RecordContextToPromptRequest` | `exa.analytics_pb.RecordContextToPromptResponse` |
+| `RecordCortexTrajectory` | `unary` | `exa.analytics_pb.RecordCortexTrajectoryRequest` | `exa.analytics_pb.RecordCortexTrajectoryResponse` |
+| `RecordCortexTrajectoryStep` | `unary` | `exa.analytics_pb.RecordCortexTrajectoryStepRequest` | `exa.analytics_pb.RecordCortexTrajectoryStepResponse` |
+| `BatchRecordPrompts` | `unary` | `exa.analytics_pb.BatchRecordPromptsRequest` | `exa.analytics_pb.BatchRecordPromptsResponse` |
+| `BatchRecordCompletions` | `unary` | `exa.analytics_pb.BatchRecordCompletionsRequest` | `exa.analytics_pb.BatchRecordCompletionsResponse` |
+
+## `exa.api_server_pb.ApiServerService` (113 methods)
+
+| Method | Kind | Request | Response |
+|---|---|---|---|
+| `GetStreamingExternalChatCompletions` | `server_streaming` | `exa.api_server_pb.GetStreamingExternalChatCompletionsRequest` | `exa.api_server_pb.GetStreamingExternalChatCompletionsResponse` |
+| `GetEmbeddings` | `unary` | `exa.api_server_pb.GetEmbeddingsRequest` | `exa.api_server_pb.GetEmbeddingsResponse` |
+| `GetChatMessage` | `server_streaming` | `exa.api_server_pb.GetChatMessageRequest` | `exa.api_server_pb.GetChatMessageResponse` |
+| `GetStreamingModelAPITextCompletion` | `server_streaming` | `exa.api_server_pb.GetStreamingModelAPITextCompletionRequest` | `exa.api_server_pb.GetStreamingModelAPITextCompletionResponse` |
+| `GetTeamOrganizationalControls` | `unary` | `exa.api_server_pb.GetTeamOrganizationalControlsRequest` | `exa.api_server_pb.GetTeamOrganizationalControlsResponse` |
+| `GetTeamOrganizationalControlsForSite` | `unary` | `exa.api_server_pb.GetTeamOrganizationalControlsForSiteRequest` | `exa.api_server_pb.GetTeamOrganizationalControlsForSiteResponse` |
+| `UpsertTeamOrganizationalControls` | `unary` | `exa.api_server_pb.UpsertTeamOrganizationalControlsRequest` | `exa.api_server_pb.UpsertTeamOrganizationalControlsResponse` |
+| `UpsertTeamOrganizationalControlsForSite` | `unary` | `exa.api_server_pb.UpsertTeamOrganizationalControlsForSiteRequest` | `exa.api_server_pb.UpsertTeamOrganizationalControlsForSiteResponse` |
+| `DeleteTeamOrganizationalControls` | `unary` | `exa.api_server_pb.DeleteTeamOrganizationalControlsRequest` | `exa.api_server_pb.DeleteTeamOrganizationalControlsResponse` |
+| `GetMQuery` | `unary` | `exa.api_server_pb.GetMQueryRequest` | `exa.api_server_pb.GetMQueryResponse` |
+| `ProvideFeedback` | `unary` | `exa.api_server_pb.ProvideFeedbackRequest` | `exa.api_server_pb.ProvideFeedbackResponse` |
+| `UploadErrorTraces` | `unary` | `exa.api_server_pb.UploadErrorTracesRequest` | `exa.api_server_pb.UploadErrorTracesResponse` |
+| `RecordOpportunities` | `unary` | `exa.api_server_pb.RecordOpportunitiesRequest` | `exa.api_server_pb.RecordOpportunitiesResponse` |
+| `RecordCodeTrackerUpdates` | `unary` | `exa.api_server_pb.RecordCodeTrackerUpdatesRequest` | `exa.api_server_pb.RecordCodeTrackerUpdatesResponse` |
+| `RecordCompletionExample` | `unary` | `exa.api_server_pb.RecordCompletionExampleRequest` | `exa.api_server_pb.RecordCompletionExampleResponse` |
+| `GetCompletionExamples` | `unary` | `exa.api_server_pb.GetCompletionExamplesRequest` | `exa.api_server_pb.GetCompletionExamplesResponse` |
+| `RecordCompletions` | `unary` | `exa.analytics_pb.RecordCompletionsRequest` | `exa.analytics_pb.RecordCompletionsResponse` |
+| `RecordAsyncTelemetry` | `unary` | `exa.api_server_pb.RecordAsyncTelemetryRequest` | `exa.api_server_pb.RecordAsyncTelemetryResponse` |
+| `RecordChat` | `unary` | `exa.api_server_pb.RecordChatRequest` | `exa.api_server_pb.RecordChatResponse` |
+| `RecordChatFeedback` | `unary` | `exa.api_server_pb.RecordChatFeedbackRequest` | `exa.api_server_pb.RecordChatFeedbackResponse` |
+| `RecordChatPanelSession` | `unary` | `exa.api_server_pb.RecordChatPanelSessionRequest` | `exa.api_server_pb.RecordChatPanelSessionResponse` |
+| `RecordContextRefresh` | `unary` | `exa.api_server_pb.RecordContextRefreshRequest` | `exa.api_server_pb.RecordContextRefreshResponse` |
+| `RecordContextToPrompt` | `unary` | `exa.analytics_pb.RecordContextToPromptRequest` | `exa.analytics_pb.RecordContextToPromptResponse` |
+| `RecordEvent` | `unary` | `exa.api_server_pb.RecordEventRequest` | `exa.api_server_pb.RecordEventResponse` |
+| `RecordSearch` | `unary` | `exa.api_server_pb.RecordSearchRequest` | `exa.api_server_pb.RecordSearchResponse` |
+| `RecordSearchResults` | `unary` | `exa.api_server_pb.RecordSearchResultsRequest` | `exa.api_server_pb.RecordSearchResultsResponse` |
+| `RecordSearchDocOpen` | `unary` | `exa.api_server_pb.RecordSearchDocOpenRequest` | `exa.api_server_pb.RecordSearchDocOpenResponse` |
+| `RecordSearchResultsView` | `unary` | `exa.api_server_pb.RecordSearchResultsViewRequest` | `exa.api_server_pb.RecordSearchResultsViewResponse` |
+| `RecordDebounce` | `unary` | `exa.api_server_pb.RecordDebounceRequest` | `exa.api_server_pb.RecordDebounceResponse` |
+| `RecordPinnedContext` | `unary` | `exa.api_server_pb.RecordPinnedContextRequest` | `exa.api_server_pb.RecordPinnedContextResponse` |
+| `RecordCommandUsage` | `unary` | `exa.analytics_pb.RecordCommandUsageRequest` | `exa.analytics_pb.RecordCommandUsageResponse` |
+| `RecordChatModelNodeRun` | `unary` | `exa.api_server_pb.RecordChatModelNodeRunRequest` | `exa.api_server_pb.RecordChatModelNodeRunResponse` |
+| `RecordMQuery` | `unary` | `exa.api_server_pb.RecordMQueryRequest` | `exa.api_server_pb.RecordMQueryResponse` |
+| `RecordCortexStep` | `unary` | `exa.api_server_pb.RecordCortexStepRequest` | `exa.api_server_pb.RecordCortexStepResponse` |
+| `RecordCommitMessageGeneration` | `unary` | `exa.api_server_pb.RecordCommitMessageGenerationRequest` | `exa.api_server_pb.RecordCommitMessageGenerationResponse` |
+| `RecordCommitMessageSave` | `unary` | `exa.api_server_pb.RecordCommitMessageSaveRequest` | `exa.api_server_pb.RecordCommitMessageSaveResponse` |
+| `RecordGitTelemetry` | `unary` | `exa.api_server_pb.RecordGitTelemetryRequest` | `exa.api_server_pb.RecordGitTelemetryResponse` |
+| `RecordProfilingData` | `client_streaming` | `exa.api_server_pb.RecordProfilingDataRequest` | `exa.api_server_pb.RecordProfilingDataResponse` |
+| `RecordReadUrlContent` | `unary` | `exa.api_server_pb.RecordReadUrlContentRequest` | `exa.api_server_pb.RecordReadUrlContentResponse` |
+| `RecordNewCortexPlan` | `unary` | `exa.api_server_pb.RecordNewCortexPlanRequest` | `exa.api_server_pb.RecordNewCortexPlanResponse` |
+| `RecordCortexCodingPlan` | `unary` | `exa.api_server_pb.RecordCortexCodingPlanRequest` | `exa.api_server_pb.RecordCortexCodingPlanResponse` |
+| `RecordCortexCodingStep` | `unary` | `exa.api_server_pb.RecordCortexCodingStepRequest` | `exa.api_server_pb.RecordCortexCodingStepResponse` |
+| `RecordCortexCodingStepFeedback` | `unary` | `exa.api_server_pb.RecordCortexCodingStepFeedbackRequest` | `exa.api_server_pb.RecordCortexCodingStepFeedbackResponse` |
+| `RecordCortexFeedback` | `unary` | `exa.api_server_pb.RecordCortexFeedbackRequest` | `exa.api_server_pb.RecordCortexFeedbackResponse` |
+| `RecordCortexError` | `unary` | `exa.api_server_pb.RecordCortexErrorRequest` | `exa.api_server_pb.RecordCortexErrorResponse` |
+| `RecordCortexTrajectory` | `unary` | `exa.analytics_pb.RecordCortexTrajectoryRequest` | `exa.analytics_pb.RecordCortexTrajectoryResponse` |
+| `RecordCortexTrajectoryStep` | `unary` | `exa.analytics_pb.RecordCortexTrajectoryStepRequest` | `exa.analytics_pb.RecordCortexTrajectoryStepResponse` |
+| `RecordCortexGeneratorMetadata` | `unary` | `exa.api_server_pb.RecordCortexGeneratorMetadataRequest` | `exa.api_server_pb.RecordCortexGeneratorMetadataResponse` |
+| `RecordCortexExecutionMetadata` | `unary` | `exa.api_server_pb.RecordCortexExecutionMetadataRequest` | `exa.api_server_pb.RecordCortexExecutionMetadataResponse` |
+| `RecordStateInitializationData` | `unary` | `exa.api_server_pb.RecordStateInitializationDataRequest` | `exa.api_server_pb.RecordStateInitializationDataResponse` |
+| `GetDefaultWorkflowTemplates` | `unary` | `exa.api_server_pb.GetDefaultWorkflowTemplatesRequest` | `exa.api_server_pb.GetDefaultWorkflowTemplatesResponse` |
+| `BatchRecordPrompts` | `unary` | `exa.analytics_pb.BatchRecordPromptsRequest` | `exa.analytics_pb.BatchRecordPromptsResponse` |
+| `BatchRecordCompletions` | `unary` | `exa.analytics_pb.BatchRecordCompletionsRequest` | `exa.analytics_pb.BatchRecordCompletionsResponse` |
+| `BatchRecordUserLastUpdateTimes` | `unary` | `exa.api_server_pb.BatchRecordUserLastUpdateTimesRequest` | `exa.api_server_pb.BatchRecordUserLastUpdateTimesResponse` |
+| `BatchRecordChatRequestRecords` | `unary` | `exa.api_server_pb.BatchRecordChatRequestRecordsRequest` | `exa.api_server_pb.BatchRecordChatRequestRecordsResponse` |
+| `Ping` | `unary` | `exa.api_server_pb.PingRequest` | `exa.api_server_pb.PingResponse` |
+| `WhoAmI` | `unary` | `exa.api_server_pb.WhoAmIRequest` | `exa.api_server_pb.WhoAmIResponse` |
+| `Subscribe` | `unary` | `exa.api_server_pb.SubscribeRequest` | `exa.api_server_pb.SubscribeResponse` |
+| `ValidateEmail` | `unary` | `exa.api_server_pb.ValidateEmailRequest` | `exa.api_server_pb.ValidateEmailResponse` |
+| `ValidateRegistrationCode` | `unary` | `exa.api_server_pb.ValidateRegistrationCodeRequest` | `exa.api_server_pb.ValidateRegistrationCodeResponse` |
+| `JoinWaitlist` | `unary` | `exa.api_server_pb.JoinWaitlistRequest` | `exa.api_server_pb.JoinWaitlistResponse` |
+| `ContactForm` | `unary` | `exa.api_server_pb.ContactFormRequest` | `exa.api_server_pb.ContactFormResponse` |
+| `GetExtensionStats` | `unary` | `exa.api_server_pb.GetExtensionStatsRequest` | `exa.api_server_pb.GetExtensionStatsResponse` |
+| `SubscribeToBlog` | `unary` | `exa.api_server_pb.SubscribeToBlogRequest` | `exa.api_server_pb.SubscribeToBlogResponse` |
+| `UnsubscribeFromEmails` | `unary` | `exa.api_server_pb.UnsubscribeFromEmailsRequest` | `exa.api_server_pb.UnsubscribeFromEmailsResponse` |
+| `SendReferralEmail` | `unary` | `exa.api_server_pb.SendReferralEmailRequest` | `exa.api_server_pb.SendReferralEmailResponse` |
+| `RunCodeAlignment` | `unary` | `exa.api_server_pb.RunCodeAlignmentRequest` | `exa.api_server_pb.RunCodeAlignmentResponse` |
+| `GenerateSyntheticRule` | `unary` | `exa.api_server_pb.GenerateSyntheticRuleRequest` | `exa.api_server_pb.GenerateSyntheticRuleResponse` |
+| `GetUserAllowlist` | `unary` | `exa.api_server_pb.GetUserAllowlistRequest` | `exa.api_server_pb.GetUserAllowlistResponse` |
+| `InsertAllowlist` | `unary` | `exa.api_server_pb.InsertAllowlistRequest` | `exa.api_server_pb.InsertAllowlistResponse` |
+| `DeleteAllowlist` | `unary` | `exa.api_server_pb.DeleteAllowlistRequest` | `exa.api_server_pb.DeleteAllowlistResponse` |
+| `GetAllowlist` | `unary` | `exa.api_server_pb.GetAllowlistRequest` | `exa.api_server_pb.GetAllowlistResponse` |
+| `RegisterHybridDeployment` | `unary` | `exa.api_server_pb.RegisterHybridDeploymentRequest` | `exa.api_server_pb.RegisterHybridDeploymentResponse` |
+| `CreateHybridDeploymentInternal` | `unary` | `exa.api_server_pb.CreateHybridDeploymentInternalRequest` | `exa.api_server_pb.CreateHybridDeploymentInternalResponse` |
+| `RemoveHybridDeploymentInternal` | `unary` | `exa.api_server_pb.RemoveHybridDeploymentInternalRequest` | `exa.api_server_pb.RemoveHybridDeploymentInternalResponse` |
+| `GetHybridDeploymentsInternal` | `unary` | `exa.api_server_pb.GetHybridDeploymentsInternalRequest` | `exa.api_server_pb.GetHybridDeploymentsInternalResponse` |
+| `CheckHybridDeploymentStatus` | `unary` | `exa.api_server_pb.CheckHybridDeploymentStatusRequest` | `exa.api_server_pb.CheckHybridDeploymentStatusResponse` |
+| `LogCompletionsHybrid` | `unary` | `exa.api_server_pb.LogCompletionsHybridRequest` | `exa.api_server_pb.LogCompletionsHybridResponse` |
+| `LogFeedbackHybrid` | `unary` | `exa.api_server_pb.LogFeedbackHybridRequest` | `exa.api_server_pb.LogFeedbackHybridResponse` |
+| `LogChatHybrid` | `unary` | `exa.api_server_pb.LogChatHybridRequest` | `exa.api_server_pb.LogChatHybridResponse` |
+| `GetStatus` | `unary` | `exa.api_server_pb.GetStatusRequest` | `exa.api_server_pb.GetStatusResponse` |
+| `GetCascadeModelConfigs` | `unary` | `exa.api_server_pb.GetCascadeModelConfigsRequest` | `exa.api_server_pb.GetCascadeModelConfigsResponse` |
+| `GetCommandModelConfigs` | `unary` | `exa.api_server_pb.GetCommandModelConfigsRequest` | `exa.api_server_pb.GetCommandModelConfigsResponse` |
+| `GetMcpServerTemplates` | `unary` | `exa.api_server_pb.GetMcpServerTemplatesRequest` | `exa.api_server_pb.GetMcpServerTemplatesResponse` |
+| `GetUnleashContextFields` | `unary` | `exa.api_server_pb.GetUnleashContextFieldsRequest` | `exa.api_server_pb.GetUnleashContextFieldsResponse` |
+| `RecordTrajectorySegmentAnalytics` | `unary` | `exa.api_server_pb.RecordTrajectorySegmentAnalyticsRequest` | `exa.api_server_pb.RecordTrajectorySegmentAnalyticsResponse` |
+| `RecordFullTrajectoryAnalytics` | `unary` | `exa.api_server_pb.RecordFullTrajectoryAnalyticsRequest` | `exa.api_server_pb.RecordFullTrajectoryAnalyticsResponse` |
+| `RecordTrajectorySegmentEvents` | `unary` | `exa.api_server_pb.RecordTrajectorySegmentEventsRequest` | `exa.api_server_pb.RecordTrajectorySegmentEventsResponse` |
+| `SupportsRemoteIndexing` | `unary` | `exa.api_server_pb.SupportsRemoteIndexingRequest` | `exa.api_server_pb.SupportsRemoteIndexingResponse` |
+| `GetModelStatuses` | `unary` | `exa.api_server_pb.GetModelStatusesRequest` | `exa.api_server_pb.GetModelStatusesResponse` |
+| `GetModelInfos` | `unary` | `exa.api_server_pb.GetModelInfosRequest` | `exa.api_server_pb.GetModelInfosResponse` |
+| `GetDeploymentConfig` | `unary` | `exa.api_server_pb.GetDeploymentConfigRequest` | `exa.api_server_pb.GetDeploymentConfigResponse` |
+| `UpsertDeploymentConfig` | `unary` | `exa.api_server_pb.UpsertDeploymentConfigRequest` | `exa.api_server_pb.UpsertDeploymentConfigResponse` |
+| `RecordCascadeUsage` | `unary` | `exa.api_server_pb.RecordCascadeUsageRequest` | `exa.api_server_pb.RecordCascadeUsageResponse` |
+| `ApplyTrajectoryHeuristics` | `unary` | `exa.api_server_pb.ApplyTrajectoryHeuristicsRequest` | `exa.api_server_pb.ApplyTrajectoryHeuristicsResponse` |
+| `GetWebSearchResults` | `unary` | `exa.api_server_pb.GetWebSearchResultsRequest` | `exa.api_server_pb.GetWebSearchResultsResponse` |
+| `GetWebSearchRedirect` | `unary` | `exa.api_server_pb.GetWebSearchRedirectRequest` | `exa.api_server_pb.GetWebSearchRedirectResponse` |
+| `GetTranscription` | `unary` | `exa.api_server_pb.GetTranscriptionRequest` | `exa.api_server_pb.GetTranscriptionResponse` |
+| `GetImageGeneration` | `unary` | `exa.api_server_pb.GetImageGenerationRequest` | `exa.api_server_pb.GetImageGenerationResponse` |
+| `RegisterOidcProvider` | `unary` | `exa.api_server_pb.RegisterOidcProviderRequest` | `exa.api_server_pb.RegisterOidcProviderResponse` |
+| `GetTeamOidcProviders` | `unary` | `exa.api_server_pb.GetTeamOidcProvidersRequest` | `exa.api_server_pb.GetTeamOidcProvidersResponse` |
+| `GetAllOidcProviders` | `unary` | `exa.api_server_pb.GetAllOidcProvidersRequest` | `exa.api_server_pb.GetAllOidcProvidersResponse` |
+| `DeleteOidcProvider` | `unary` | `exa.api_server_pb.DeleteOidcProviderRequest` | `exa.api_server_pb.DeleteOidcProviderResponse` |
+| `GetOidcAuthorizationUrl` | `unary` | `exa.api_server_pb.GetOidcAuthorizationUrlRequest` | `exa.api_server_pb.GetOidcAuthorizationUrlResponse` |
+| `ExchangeOidcCode` | `unary` | `exa.api_server_pb.ExchangeOidcCodeRequest` | `exa.api_server_pb.ExchangeOidcCodeResponse` |
+| `RefreshOidcToken` | `unary` | `exa.api_server_pb.RefreshOidcTokenRequest` | `exa.api_server_pb.RefreshOidcTokenResponse` |
+| `CreateTrajectoryShareStream` | `client_streaming` | `exa.api_server_pb.CreateTrajectoryShareStreamRequest` | `exa.api_server_pb.CreateTrajectoryShareStreamResponse` |
+| `FetchTrajectoryShare` | `unary` | `exa.api_server_pb.FetchTrajectoryShareRequest` | `exa.api_server_pb.FetchTrajectoryShareResponse` |
+| `DeleteTrajectoryShare` | `unary` | `exa.api_server_pb.DeleteTrajectoryShareRequest` | `exa.api_server_pb.DeleteTrajectoryShareResponse` |
+| `FetchTrajectoryShareByUser` | `unary` | `exa.api_server_pb.FetchTrajectoryShareByUserRequest` | `exa.api_server_pb.FetchTrajectoryShareByUserResponse` |
+| `GetCascadeNuxes` | `unary` | `exa.api_server_pb.GetCascadeNuxesRequest` | `exa.api_server_pb.GetCascadeNuxesResponse` |
+| `IsConversationSharingBlocked` | `unary` | `exa.api_server_pb.IsConversationSharingBlockedRequest` | `exa.api_server_pb.IsConversationSharingBlockedResponse` |
+| `StreamingTest` | `server_streaming` | `exa.api_server_pb.StreamingTestRequest` | `exa.api_server_pb.StreamingTestResponse` |
+
+## `exa.api_server_pb.EvalApiServerService` (1 methods)
+
+| Method | Kind | Request | Response |
+|---|---|---|---|
+| `GetChatMessage` | `server_streaming` | `exa.api_server_pb.GetChatMessageRequest` | `exa.api_server_pb.GetChatMessageResponse` |
+
+## `exa.browser_viewer_pb.BrowserViewerService` (9 methods)
+
+| Method | Kind | Request | Response |
+|---|---|---|---|
+| `ListBrowserTabs` | `unary` | `exa.browser_viewer_pb.ListBrowserTabsRequest` | `exa.browser_viewer_pb.ListBrowserTabsResponse` |
+| `PrepareBrowserView` | `unary` | `exa.browser_viewer_pb.PrepareBrowserViewRequest` | `exa.browser_viewer_pb.PrepareBrowserViewResponse` |
+| `OpenBrowserView` | `unary` | `exa.browser_viewer_pb.OpenBrowserViewRequest` | `exa.browser_viewer_pb.OpenBrowserViewResponse` |
+| `RenewBrowserView` | `unary` | `exa.browser_viewer_pb.RenewBrowserViewRequest` | `exa.browser_viewer_pb.RenewBrowserViewResponse` |
+| `CloseBrowserView` | `unary` | `exa.browser_viewer_pb.CloseBrowserViewRequest` | `exa.browser_viewer_pb.CloseBrowserViewResponse` |
+| `TakeBrowserControl` | `unary` | `exa.browser_viewer_pb.TakeBrowserControlRequest` | `exa.browser_viewer_pb.TakeBrowserControlResponse` |
+| `ReleaseBrowserControl` | `unary` | `exa.browser_viewer_pb.ReleaseBrowserControlRequest` | `exa.browser_viewer_pb.ReleaseBrowserControlResponse` |
+| `ControlBrowserTab` | `unary` | `exa.browser_viewer_pb.ControlBrowserTabRequest` | `exa.browser_viewer_pb.ControlBrowserTabResponse` |
+| `ReadBrowserFrame` | `unary` | `exa.browser_viewer_pb.ReadBrowserFrameRequest` | `exa.browser_viewer_pb.ReadBrowserFrameResponse` |
+
+## `exa.cascade_plugins_pb.CascadePluginsService` (3 methods)
+
+| Method | Kind | Request | Response |
+|---|---|---|---|
+| `GetAvailableCascadePlugins` | `unary` | `exa.cascade_plugins_pb.GetAvailableCascadePluginsRequest` | `exa.cascade_plugins_pb.GetAvailableCascadePluginsResponse` |
+| `InstallCascadePlugin` | `unary` | `exa.cascade_plugins_pb.InstallCascadePluginRequest` | `exa.cascade_plugins_pb.InstallCascadePluginResponse` |
+| `GetCascadePluginById` | `unary` | `exa.cascade_plugins_pb.GetCascadePluginByIdRequest` | `exa.cascade_plugins_pb.GetCascadePluginByIdResponse` |
+
+## `exa.chat_client_server_pb.ChatClientServerService` (1 methods)
+
+| Method | Kind | Request | Response |
+|---|---|---|---|
+| `StartChatClientRequestStream` | `server_streaming` | `exa.chat_client_server_pb.StartChatClientRequestStreamRequest` | `exa.chat_client_server_pb.ChatClientRequest` |
+
+## `exa.computer_viewer_pb.ComputerOutcomeService` (1 methods)
+
+| Method | Kind | Request | Response |
+|---|---|---|---|
+| `GetSubagentTurnOutcome` | `unary` | `exa.computer_viewer_pb.GetSubagentTurnOutcomeRequest` | `exa.computer_viewer_pb.GetSubagentTurnOutcomeResponse` |
+
+## `exa.computer_viewer_pb.ComputerViewerService` (5 methods)
+
+| Method | Kind | Request | Response |
+|---|---|---|---|
+| `ListDesktops` | `unary` | `exa.computer_viewer_pb.ListDesktopsRequest` | `exa.computer_viewer_pb.ListDesktopsResponse` |
+| `OpenView` | `unary` | `exa.computer_viewer_pb.OpenViewRequest` | `exa.computer_viewer_pb.OpenViewResponse` |
+| `RenewView` | `unary` | `exa.computer_viewer_pb.RenewViewRequest` | `exa.computer_viewer_pb.RenewViewResponse` |
+| `CloseView` | `unary` | `exa.computer_viewer_pb.CloseViewRequest` | `exa.computer_viewer_pb.CloseViewResponse` |
+| `WatchView` | `server_streaming` | `exa.computer_viewer_pb.WatchViewRequest` | `exa.computer_viewer_pb.WatchViewResponse` |
+
+## `exa.host_bridge_pb.HostBridgeService` (3 methods)
+
+| Method | Kind | Request | Response |
+|---|---|---|---|
+| `GetUpdateStatus` | `unary` | `exa.host_bridge_pb.GetUpdateStatusRequest` | `exa.host_bridge_pb.GetUpdateStatusResponse` |
+| `ApplyUpdate` | `unary` | `exa.host_bridge_pb.ApplyUpdateRequest` | `exa.host_bridge_pb.ApplyUpdateResponse` |
+| `GetOAuthToken` | `unary` | `exa.host_bridge_pb.GetOAuthTokenRequest` | `exa.host_bridge_pb.GetOAuthTokenResponse` |
+
+## `exa.index_pb.IndexManagementService` (19 methods)
+
+| Method | Kind | Request | Response |
+|---|---|---|---|
+| `EnableIndexing` | `unary` | `exa.index_pb.EnableIndexingRequest` | `exa.index_pb.EnableIndexingResponse` |
+| `DisableIndexing` | `unary` | `exa.index_pb.DisableIndexingRequest` | `exa.index_pb.DisableIndexingResponse` |
+| `AddRepository` | `unary` | `exa.index_pb.AddRepositoryRequest` | `exa.index_pb.AddRepositoryResponse` |
+| `EditRepository` | `unary` | `exa.index_pb.EditRepositoryRequest` | `exa.index_pb.EditRepositoryResponse` |
+| `DeleteRepository` | `unary` | `exa.index_pb.DeleteRepositoryRequest` | `exa.index_pb.DeleteRepositoryResponse` |
+| `GetRepositories` | `unary` | `exa.index_pb.GetRepositoriesRequest` | `exa.index_pb.GetRepositoriesResponse` |
+| `AddIndex` | `unary` | `exa.index_pb.AddIndexRequest` | `exa.index_pb.AddIndexResponse` |
+| `CancelIndexing` | `unary` | `exa.index_pb.CancelIndexingRequest` | `exa.index_pb.CancelIndexingResponse` |
+| `RetryIndexing` | `unary` | `exa.index_pb.RetryIndexingRequest` | `exa.index_pb.RetryIndexingResponse` |
+| `DeleteIndex` | `unary` | `exa.index_pb.DeleteIndexRequest` | `exa.index_pb.DeleteIndexResponse` |
+| `GetIndexes` | `unary` | `exa.index_pb.GetIndexesRequest` | `exa.index_pb.GetIndexesResponse` |
+| `GetIndex` | `unary` | `exa.index_pb.GetIndexRequest` | `exa.index_pb.GetIndexResponse` |
+| `GetRemoteIndexStats` | `unary` | `exa.index_pb.GetRemoteIndexStatsRequest` | `exa.index_pb.GetRemoteIndexStatsResponse` |
+| `PruneDatabase` | `unary` | `exa.index_pb.PruneDatabaseRequest` | `exa.index_pb.PruneDatabaseResponse` |
+| `GetDatabaseStats` | `unary` | `exa.index_pb.GetDatabaseStatsRequest` | `exa.index_pb.GetDatabaseStatsResponse` |
+| `SetIndexConfig` | `unary` | `exa.index_pb.SetIndexConfigRequest` | `exa.index_pb.SetIndexConfigResponse` |
+| `GetIndexConfig` | `unary` | `exa.index_pb.GetIndexConfigRequest` | `exa.index_pb.GetIndexConfigResponse` |
+| `GetNumberConnections` | `unary` | `exa.index_pb.GetNumberConnectionsRequest` | `exa.index_pb.GetNumberConnectionsResponse` |
+| `GetConnectionsDebugInfo` | `unary` | `exa.index_pb.GetConnectionsDebugInfoRequest` | `exa.index_pb.GetConnectionsDebugInfoResponse` |
+
+## `exa.index_pb.IndexService` (4 methods)
+
+| Method | Kind | Request | Response |
+|---|---|---|---|
+| `GetIndexedRepositories` | `unary` | `exa.index_pb.GetIndexedRepositoriesRequest` | `exa.index_pb.GetIndexedRepositoriesResponse` |
+| `GetNearestCCIsFromEmbedding` | `unary` | `exa.index_pb.GetNearestCCIsFromEmbeddingRequest` | `exa.index_pb.GetNearestCCIsFromEmbeddingResponse` |
+| `GetEmbeddingsForCodeContextItems` | `unary` | `exa.index_pb.GetEmbeddingsForCodeContextItemsRequest` | `exa.index_pb.GetEmbeddingsForCodeContextItemsResponse` |
+| `GetMatchingFilePaths` | `unary` | `exa.index_pb.GetMatchingFilePathsRequest` | `exa.index_pb.GetMatchingFilePathsResponse` |
+
+## `exa.language_server_pb.LanguageServerService` (435 methods)
+
+| Method | Kind | Request | Response |
+|---|---|---|---|
+| `ProvideCompletionFeedback` | `unary` | `exa.language_server_pb.ProvideCompletionFeedbackRequest` | `exa.language_server_pb.ProvideCompletionFeedbackResponse` |
+| `Heartbeat` | `unary` | `exa.language_server_pb.HeartbeatRequest` | `exa.language_server_pb.HeartbeatResponse` |
+| `GetRemoteControlInfo` | `unary` | `exa.language_server_pb.GetRemoteControlInfoRequest` | `exa.language_server_pb.GetRemoteControlInfoResponse` |
+| `SubscribeToRemoteControlLocations` | `server_streaming` | `exa.language_server_pb.SubscribeToRemoteControlLocationsRequest` | `exa.language_server_pb.SubscribeToRemoteControlLocationsResponse` |
+| `SubscribeRemoteControlSessions` | `server_streaming` | `exa.language_server_pb.SubscribeRemoteControlSessionsRequest` | `exa.language_server_pb.SubscribeRemoteControlSessionsResponse` |
+| `UnpairRemoteControlDevice` | `unary` | `exa.language_server_pb.UnpairRemoteControlDeviceRequest` | `exa.language_server_pb.UnpairRemoteControlDeviceResponse` |
+| `DisconnectRemoteControlSession` | `unary` | `exa.language_server_pb.DisconnectRemoteControlSessionRequest` | `exa.language_server_pb.DisconnectRemoteControlSessionResponse` |
+| `PauseRemoteControl` | `unary` | `exa.language_server_pb.PauseRemoteControlRequest` | `exa.language_server_pb.PauseRemoteControlResponse` |
+| `MintRemoteControlPairingSecret` | `unary` | `exa.language_server_pb.MintRemoteControlPairingSecretRequest` | `exa.language_server_pb.MintRemoteControlPairingSecretResponse` |
+| `SubscribeRemoteControlPendingPairings` | `server_streaming` | `exa.language_server_pb.SubscribeRemoteControlPendingPairingsRequest` | `exa.language_server_pb.SubscribeRemoteControlPendingPairingsResponse` |
+| `ResolveRemoteControlPairing` | `unary` | `exa.language_server_pb.ResolveRemoteControlPairingRequest` | `exa.language_server_pb.ResolveRemoteControlPairingResponse` |
+| `RotateRemoteControlHostIdentity` | `unary` | `exa.language_server_pb.RotateRemoteControlHostIdentityRequest` | `exa.language_server_pb.RotateRemoteControlHostIdentityResponse` |
+| `GetLocalMachineBridgeStatus` | `unary` | `exa.language_server_pb.GetLocalMachineBridgeStatusRequest` | `exa.language_server_pb.GetLocalMachineBridgeStatusResponse` |
+| `SetLocalMachineBridgeConnected` | `unary` | `exa.language_server_pb.SetLocalMachineBridgeConnectedRequest` | `exa.language_server_pb.SetLocalMachineBridgeConnectedResponse` |
+| `ListLocalMachines` | `unary` | `exa.language_server_pb.ListLocalMachinesRequest` | `exa.language_server_pb.ListLocalMachinesResponse` |
+| `GetStatus` | `unary` | `exa.language_server_pb.GetStatusRequest` | `exa.language_server_pb.GetStatusResponse` |
+| `GetStandaloneDir` | `unary` | `exa.language_server_pb.GetStandaloneDirRequest` | `exa.language_server_pb.GetStandaloneDirResponse` |
+| `RecordSidecarEvent` | `unary` | `exa.language_server_pb.RecordSidecarEventRequest` | `exa.language_server_pb.RecordSidecarEventResponse` |
+| `GetSidecars` | `unary` | `exa.language_server_pb.GetSidecarsRequest` | `exa.language_server_pb.GetSidecarsResponse` |
+| `SubscribeToSidecars` | `server_streaming` | `exa.language_server_pb.SubscribeToSidecarsRequest` | `exa.language_server_pb.SubscribeToSidecarsResponse` |
+| `GetSidecarEvents` | `unary` | `exa.language_server_pb.GetSidecarEventsRequest` | `exa.language_server_pb.GetSidecarEventsResponse` |
+| `GetSidecarLogs` | `server_streaming` | `exa.language_server_pb.GetSidecarLogsRequest` | `exa.language_server_pb.GetSidecarLogsResponse` |
+| `ListSidecarLogFiles` | `unary` | `exa.language_server_pb.ListSidecarLogFilesRequest` | `exa.language_server_pb.ListSidecarLogFilesResponse` |
+| `ManageSidecar` | `unary` | `exa.language_server_pb.ManageSidecarRequest` | `exa.language_server_pb.ManageSidecarResponse` |
+| `ResolveSidecarConfig` | `unary` | `exa.language_server_pb.ResolveSidecarConfigRequest` | `exa.language_server_pb.ResolveSidecarConfigResponse` |
+| `ListConversationSidecars` | `unary` | `exa.language_server_pb.ListConversationSidecarsRequest` | `exa.language_server_pb.ListConversationSidecarsResponse` |
+| `ManageConversationSidecar` | `unary` | `exa.language_server_pb.ManageConversationSidecarRequest` | `exa.language_server_pb.ManageConversationSidecarResponse` |
+| `GetConversationSidecarLogs` | `unary` | `exa.language_server_pb.GetConversationSidecarLogsRequest` | `exa.language_server_pb.GetConversationSidecarLogsResponse` |
+| `ListTriggerOptions` | `unary` | `exa.language_server_pb.ListTriggerOptionsRequest` | `exa.language_server_pb.ListTriggerOptionsResponse` |
+| `ListTriggers` | `unary` | `exa.language_server_pb.ListTriggersRequest` | `exa.language_server_pb.ListTriggersResponse` |
+| `CreateTrigger` | `unary` | `exa.language_server_pb.CreateTriggerRequest` | `exa.language_server_pb.CreateTriggerResponse` |
+| `UpdateTrigger` | `unary` | `exa.language_server_pb.UpdateTriggerRequest` | `exa.language_server_pb.UpdateTriggerResponse` |
+| `DeleteTrigger` | `unary` | `exa.language_server_pb.DeleteTriggerRequest` | `exa.language_server_pb.DeleteTriggerResponse` |
+| `RunTrigger` | `unary` | `exa.language_server_pb.RunTriggerRequest` | `exa.language_server_pb.RunTriggerResponse` |
+| `ListAgentTriggers` | `unary` | `exa.language_server_pb.ListAgentTriggersRequest` | `exa.language_server_pb.ListAgentTriggersResponse` |
+| `SetAgentTriggerPaused` | `unary` | `exa.language_server_pb.SetAgentTriggerPausedRequest` | `exa.language_server_pb.SetAgentTriggerPausedResponse` |
+| `RenewTriggerCredentials` | `unary` | `exa.language_server_pb.RenewTriggerCredentialsRequest` | `exa.language_server_pb.RenewTriggerCredentialsResponse` |
+| `ListEnvironments` | `unary` | `exa.language_server_pb.ListEnvironmentsRequest` | `exa.language_server_pb.ListEnvironmentsResponse` |
+| `DeleteAllUserData` | `unary` | `exa.language_server_pb.DeleteAllUserDataRequest` | `exa.language_server_pb.DeleteAllUserDataResponse` |
+| `GetUserDataDeletionStatus` | `unary` | `exa.language_server_pb.GetUserDataDeletionStatusRequest` | `exa.language_server_pb.GetUserDataDeletionStatusResponse` |
+| `ListRemoteAgents` | `unary` | `exa.language_server_pb.ListRemoteAgentsRequest` | `exa.language_server_pb.ListRemoteAgentsResponse` |
+| `CreateRemoteAgent` | `unary` | `exa.language_server_pb.CreateRemoteAgentRequest` | `exa.language_server_pb.CreateRemoteAgentResponse` |
+| `ListAgentRemoteSessions` | `unary` | `exa.language_server_pb.ListAgentRemoteSessionsRequest` | `exa.language_server_pb.ListAgentRemoteSessionsResponse` |
+| `GetAgentRemoteSession` | `unary` | `exa.language_server_pb.GetAgentRemoteSessionRequest` | `exa.language_server_pb.GetAgentRemoteSessionResponse` |
+| `ListAgentParticipants` | `unary` | `exa.language_server_pb.ListAgentParticipantsRequest` | `exa.language_server_pb.ListAgentParticipantsResponse` |
+| `ListAgentInvitations` | `unary` | `exa.language_server_pb.ListAgentInvitationsRequest` | `exa.language_server_pb.ListAgentInvitationsResponse` |
+| `ManageAgentMembership` | `unary` | `exa.language_server_pb.ManageAgentMembershipRequest` | `exa.language_server_pb.ManageAgentMembershipResponse` |
+| `PreviewAgentRemoteTopicRoute` | `unary` | `exa.language_server_pb.PreviewAgentRemoteTopicRouteRequest` | `exa.language_server_pb.PreviewAgentRemoteTopicRouteResponse` |
+| `StreamPreviewAgentRemoteTopicRoute` | `server_streaming` | `exa.language_server_pb.PreviewAgentRemoteTopicRouteRequest` | `exa.language_server_pb.StreamPreviewAgentRemoteTopicRouteResponse` |
+| `CreateAgentRemoteSession` | `unary` | `exa.language_server_pb.CreateAgentRemoteSessionRequest` | `exa.language_server_pb.CreateAgentRemoteSessionResponse` |
+| `UpdateAgentRemoteSession` | `unary` | `exa.language_server_pb.UpdateAgentRemoteSessionRequest` | `exa.language_server_pb.UpdateAgentRemoteSessionResponse` |
+| `UpdateAgentRemoteSessionViewerState` | `unary` | `exa.language_server_pb.UpdateAgentRemoteSessionViewerStateRequest` | `exa.language_server_pb.UpdateAgentRemoteSessionViewerStateResponse` |
+| `ListAgentRemoteSessionMessages` | `unary` | `exa.language_server_pb.ListAgentRemoteSessionMessagesRequest` | `exa.language_server_pb.ListAgentRemoteSessionMessagesResponse` |
+| `SearchAgentRemoteSessionMessages` | `unary` | `exa.language_server_pb.SearchAgentRemoteSessionMessagesRequest` | `exa.language_server_pb.SearchAgentRemoteSessionMessagesResponse` |
+| `SearchAgentRemoteSessions` | `unary` | `exa.language_server_pb.SearchAgentRemoteSessionsRequest` | `exa.language_server_pb.SearchAgentRemoteSessionsResponse` |
+| `SearchAgentRemoteTopics` | `unary` | `exa.language_server_pb.SearchAgentRemoteTopicsRequest` | `exa.language_server_pb.SearchAgentRemoteTopicsResponse` |
+| `AppendAgentRemoteSessionMessage` | `unary` | `exa.language_server_pb.AppendAgentRemoteSessionMessageRequest` | `exa.language_server_pb.AppendAgentRemoteSessionMessageResponse` |
+| `CancelAgentRemoteSessionMessage` | `unary` | `exa.language_server_pb.CancelAgentRemoteSessionMessageRequest` | `exa.language_server_pb.CancelAgentRemoteSessionMessageResponse` |
+| `CancelAgentTurn` | `unary` | `exa.language_server_pb.CancelAgentTurnRequest` | `exa.language_server_pb.CancelAgentTurnResponse` |
+| `SetAgentRemoteSessionMessageReaction` | `unary` | `exa.language_server_pb.SetAgentRemoteSessionMessageReactionRequest` | `exa.language_server_pb.SetAgentRemoteSessionMessageReactionResponse` |
+| `UploadAgentRemoteSessionAttachment` | `unary` | `exa.language_server_pb.UploadAgentRemoteSessionAttachmentRequest` | `exa.language_server_pb.UploadAgentRemoteSessionAttachmentResponse` |
+| `GetAgentRemoteSessionAttachment` | `unary` | `exa.language_server_pb.GetAgentRemoteSessionAttachmentRequest` | `exa.language_server_pb.GetAgentRemoteSessionAttachmentResponse` |
+| `WatchAgentRemoteSession` | `server_streaming` | `exa.language_server_pb.WatchAgentRemoteSessionRequest` | `exa.language_server_pb.WatchAgentRemoteSessionResponse` |
+| `GetAgentRemoteSessionUnreadStates` | `unary` | `exa.language_server_pb.GetAgentRemoteSessionUnreadStatesRequest` | `exa.language_server_pb.GetAgentRemoteSessionUnreadStatesResponse` |
+| `ReportAgentRemoteSessionPresence` | `unary` | `exa.language_server_pb.ReportAgentRemoteSessionPresenceRequest` | `exa.language_server_pb.ReportAgentRemoteSessionPresenceResponse` |
+| `GetAgentRemoteSessionPresence` | `unary` | `exa.language_server_pb.GetAgentRemoteSessionPresenceRequest` | `exa.language_server_pb.GetAgentRemoteSessionPresenceResponse` |
+| `GetAgentRemoteSessionReadReceipts` | `unary` | `exa.language_server_pb.GetAgentRemoteSessionReadReceiptsRequest` | `exa.language_server_pb.GetAgentRemoteSessionReadReceiptsResponse` |
+| `MergeAgentRemoteTopics` | `unary` | `exa.language_server_pb.MergeAgentRemoteTopicsRequest` | `exa.language_server_pb.MergeAgentRemoteTopicsResponse` |
+| `UnmergeAgentRemoteTopic` | `unary` | `exa.language_server_pb.UnmergeAgentRemoteTopicRequest` | `exa.language_server_pb.UnmergeAgentRemoteTopicResponse` |
+| `ListAgentTopicMergeSuggestions` | `unary` | `exa.language_server_pb.ListAgentTopicMergeSuggestionsRequest` | `exa.language_server_pb.ListAgentTopicMergeSuggestionsResponse` |
+| `ResolveAgentTopicMergeSuggestion` | `unary` | `exa.language_server_pb.ResolveAgentTopicMergeSuggestionRequest` | `exa.language_server_pb.ResolveAgentTopicMergeSuggestionResponse` |
+| `ListAgentFeedViews` | `unary` | `exa.language_server_pb.ListAgentFeedViewsRequest` | `exa.language_server_pb.ListAgentFeedViewsResponse` |
+| `CreateAgentFeedView` | `unary` | `exa.language_server_pb.CreateAgentFeedViewRequest` | `exa.language_server_pb.CreateAgentFeedViewResponse` |
+| `UpdateAgentFeedView` | `unary` | `exa.language_server_pb.UpdateAgentFeedViewRequest` | `exa.language_server_pb.UpdateAgentFeedViewResponse` |
+| `DeleteAgentFeedView` | `unary` | `exa.language_server_pb.DeleteAgentFeedViewRequest` | `exa.language_server_pb.DeleteAgentFeedViewResponse` |
+| `ReadAgentFile` | `unary` | `exa.language_server_pb.ReadAgentFileRequest` | `exa.language_server_pb.ReadAgentFileResponse` |
+| `GetAgent` | `unary` | `exa.language_server_pb.GetAgentRequest` | `exa.language_server_pb.GetAgentResponse` |
+| `GetAgentConfig` | `unary` | `exa.language_server_pb.GetAgentConfigRequest` | `exa.language_server_pb.GetAgentConfigResponse` |
+| `UpdateAgent` | `unary` | `exa.language_server_pb.UpdateAgentRequest` | `exa.language_server_pb.UpdateAgentResponse` |
+| `UpdateAgentConfig` | `unary` | `exa.language_server_pb.UpdateAgentConfigRequest` | `exa.language_server_pb.UpdateAgentConfigResponse` |
+| `DisableAgent` | `unary` | `exa.language_server_pb.DisableAgentRequest` | `exa.language_server_pb.DisableAgentResponse` |
+| `EnableAgent` | `unary` | `exa.language_server_pb.EnableAgentRequest` | `exa.language_server_pb.EnableAgentResponse` |
+| `DeleteAgent` | `unary` | `exa.language_server_pb.DeleteAgentRequest` | `exa.language_server_pb.DeleteAgentResponse` |
+| `GetOperation` | `unary` | `exa.language_server_pb.GetOperationRequest` | `exa.language_server_pb.GetOperationResponse` |
+| `SyncAgentEnvironment` | `unary` | `exa.language_server_pb.SyncAgentEnvironmentRequest` | `exa.language_server_pb.SyncAgentEnvironmentResponse` |
+| `MigrateAgentToPool` | `unary` | `exa.language_server_pb.MigrateAgentToPoolRequest` | `exa.language_server_pb.MigrateAgentToPoolResponse` |
+| `ListAgentWorkspacePermissions` | `unary` | `exa.language_server_pb.ListAgentWorkspacePermissionsRequest` | `exa.language_server_pb.ListAgentWorkspacePermissionsResponse` |
+| `SetAgentWorkspacePermissions` | `unary` | `exa.language_server_pb.SetAgentWorkspacePermissionsRequest` | `exa.language_server_pb.SetAgentWorkspacePermissionsResponse` |
+| `ListAvailableModels` | `unary` | `exa.language_server_pb.ListAvailableModelsRequest` | `exa.language_server_pb.ListAvailableModelsResponse` |
+| `GetUserQuotaSummary` | `unary` | `exa.language_server_pb.GetUserQuotaSummaryRequest` | `exa.language_server_pb.GetUserQuotaSummaryResponse` |
+| `RequestAgentQuota` | `unary` | `exa.language_server_pb.RequestAgentQuotaRequest` | `exa.language_server_pb.RequestAgentQuotaResponse` |
+| `ListAgentCoordinationMessages` | `unary` | `exa.language_server_pb.ListAgentCoordinationMessagesRequest` | `exa.language_server_pb.ListAgentCoordinationMessagesResponse` |
+| `ListAgentConversations` | `unary` | `exa.language_server_pb.ListAgentConversationsRequest` | `exa.language_server_pb.ListAgentConversationsResponse` |
+| `ListAgentSidecars` | `unary` | `exa.language_server_pb.ListAgentSidecarsRequest` | `exa.language_server_pb.ListAgentSidecarsResponse` |
+| `ListAgentBlueprints` | `unary` | `exa.language_server_pb.ListAgentBlueprintsRequest` | `exa.language_server_pb.ListAgentBlueprintsResponse` |
+| `ListRemoteAgentIdentities` | `unary` | `exa.language_server_pb.ListRemoteAgentIdentitiesRequest` | `exa.language_server_pb.ListRemoteAgentIdentitiesResponse` |
+| `GenerateAgentAvatars` | `unary` | `exa.language_server_pb.GenerateAgentAvatarsRequest` | `exa.language_server_pb.GenerateAgentAvatarsResponse` |
+| `ListAgentFiles` | `unary` | `exa.language_server_pb.ListAgentFilesRequest` | `exa.language_server_pb.ListAgentFilesResponse` |
+| `ListAgentArtifacts` | `unary` | `exa.language_server_pb.ListAgentArtifactsRequest` | `exa.language_server_pb.ListAgentArtifactsResponse` |
+| `WriteAgentFile` | `unary` | `exa.language_server_pb.WriteAgentFileRequest` | `exa.language_server_pb.WriteAgentFileResponse` |
+| `CreateAgentDirectory` | `unary` | `exa.language_server_pb.CreateAgentDirectoryRequest` | `exa.language_server_pb.CreateAgentDirectoryResponse` |
+| `DeleteAgentFile` | `unary` | `exa.language_server_pb.DeleteAgentFileRequest` | `exa.language_server_pb.DeleteAgentFileResponse` |
+| `UploadRemoteSkill` | `unary` | `exa.language_server_pb.UploadRemoteSkillRequest` | `exa.language_server_pb.UploadRemoteSkillResponse` |
+| `DeleteRemoteSkill` | `unary` | `exa.language_server_pb.DeleteRemoteSkillRequest` | `exa.language_server_pb.DeleteRemoteSkillResponse` |
+| `RegisterGdmUser` | `unary` | `exa.language_server_pb.RegisterGdmUserRequest` | `exa.language_server_pb.RegisterGdmUserResponse` |
+| `HandleStreamingCommand` | `server_streaming` | `exa.language_server_pb.HandleStreamingCommandRequest` | `exa.language_server_pb.HandleStreamingCommandResponse` |
+| `AddTrackedWorkspace` | `unary` | `exa.language_server_pb.AddTrackedWorkspaceRequest` | `exa.language_server_pb.AddTrackedWorkspaceResponse` |
+| `RemoveTrackedWorkspace` | `unary` | `exa.language_server_pb.RemoveTrackedWorkspaceRequest` | `exa.language_server_pb.RemoveTrackedWorkspaceResponse` |
+| `SmartFocusConversation` | `unary` | `exa.language_server_pb.SmartFocusConversationRequest` | `exa.language_server_pb.SmartFocusConversationResponse` |
+| `StatUri` | `unary` | `exa.language_server_pb.StatUriRequest` | `exa.language_server_pb.StatUriResponse` |
+| `ReadFile` | `unary` | `exa.language_server_pb.ReadFileRequest` | `exa.language_server_pb.ReadFileResponse` |
+| `CheckDevToolsActivePort` | `unary` | `exa.language_server_pb.CheckDevToolsActivePortRequest` | `exa.language_server_pb.CheckDevToolsActivePortResponse` |
+| `WriteFile` | `unary` | `exa.language_server_pb.WriteFileRequest` | `exa.language_server_pb.WriteFileResponse` |
+| `CreateDebugBundle` | `unary` | `exa.language_server_pb.CreateDebugBundleRequest` | `exa.language_server_pb.CreateDebugBundleResponse` |
+| `UploadToDrive` | `unary` | `exa.language_server_pb.UploadToDriveRequest` | `exa.language_server_pb.UploadToDriveResponse` |
+| `ReadDir` | `unary` | `exa.language_server_pb.ReadDirRequest` | `exa.language_server_pb.ReadDirResponse` |
+| `DeleteFileOrDirectory` | `unary` | `exa.language_server_pb.DeleteFileOrDirectoryRequest` | `exa.language_server_pb.DeleteFileOrDirectoryResponse` |
+| `CreateDirectory` | `unary` | `exa.language_server_pb.CreateDirectoryRequest` | `exa.language_server_pb.CreateDirectoryResponse` |
+| `WatchDirectory` | `server_streaming` | `exa.language_server_pb.WatchDirectoryRequest` | `exa.language_server_pb.WatchDirectoryResponse` |
+| `SetBrowserOpenConversation` | `unary` | `exa.language_server_pb.SetBrowserOpenConversationRequest` | `exa.language_server_pb.SetBrowserOpenConversationResponse` |
+| `RefreshContextForIdeAction` | `unary` | `exa.language_server_pb.RefreshContextForIdeActionRequest` | `exa.language_server_pb.RefreshContextForIdeActionResponse` |
+| `GetMatchingContextScopeItems` | `unary` | `exa.language_server_pb.GetMatchingContextScopeItemsRequest` | `exa.language_server_pb.GetMatchingContextScopeItemsResponse` |
+| `GetRepoInfos` | `unary` | `exa.language_server_pb.GetRepoInfosRequest` | `exa.language_server_pb.GetRepoInfosResponse` |
+| `ListGobRepos` | `unary` | `exa.language_server_pb.ListGobReposRequest` | `exa.language_server_pb.ListGobReposResponse` |
+| `GetWorkspaceInfos` | `unary` | `exa.language_server_pb.GetWorkspaceInfosRequest` | `exa.language_server_pb.GetWorkspaceInfosResponse` |
+| `GetLocalUserInfo` | `unary` | `exa.language_server_pb.GetLocalUserInfoRequest` | `exa.language_server_pb.GetLocalUserInfoResponse` |
+| `ResolveWorkspaceUrlPreview` | `unary` | `exa.language_server_pb.ResolveWorkspaceUrlPreviewRequest` | `exa.language_server_pb.ResolveWorkspaceUrlPreviewResponse` |
+| `SearchDriveFiles` | `unary` | `exa.language_server_pb.SearchDriveFilesRequest` | `exa.language_server_pb.SearchDriveFilesResponse` |
+| `ListContextProviders` | `unary` | `exa.language_server_pb.ListContextProvidersRequest` | `exa.language_server_pb.ListContextProvidersResponse` |
+| `SearchContext` | `unary` | `exa.language_server_pb.SearchContextRequest` | `exa.language_server_pb.SearchContextResponse` |
+| `ResolveContextUri` | `unary` | `exa.language_server_pb.ResolveContextUriRequest` | `exa.language_server_pb.ResolveContextUriResponse` |
+| `GetChangelistStatus` | `unary` | `exa.language_server_pb.GetChangelistStatusRequest` | `exa.language_server_pb.GetChangelistStatusResponse` |
+| `GetGerritChangeStatus` | `unary` | `exa.language_server_pb.GetGerritChangeStatusRequest` | `exa.language_server_pb.GetGerritChangeStatusResponse` |
+| `GetGoogleChatLinkInfo` | `unary` | `exa.language_server_pb.GetGoogleChatLinkInfoRequest` | `exa.language_server_pb.GetGoogleChatLinkInfoResponse` |
+| `GetChatskiNotificationCount` | `unary` | `exa.language_server_pb.GetChatskiNotificationCountRequest` | `exa.language_server_pb.GetChatskiNotificationCountResponse` |
+| `GetWorkspaceChangelists` | `unary` | `exa.language_server_pb.GetWorkspaceChangelistsRequest` | `exa.language_server_pb.GetWorkspaceChangelistsResponse` |
+| `GetGitHubPullRequests` | `unary` | `exa.language_server_pb.GetGitHubPullRequestsRequest` | `exa.language_server_pb.GetGitHubPullRequestsResponse` |
+| `CreateWorktree` | `unary` | `exa.language_server_pb.CreateWorktreeRequest` | `exa.language_server_pb.CreateWorktreeResponse` |
+| `DeleteWorktree` | `unary` | `exa.language_server_pb.DeleteWorktreeRequest` | `exa.language_server_pb.DeleteWorktreeResponse` |
+| `CheckoutWorktree` | `unary` | `exa.language_server_pb.CheckoutWorktreeRequest` | `exa.language_server_pb.CheckoutWorktreeResponse` |
+| `GetWorktreeDiff` | `unary` | `exa.language_server_pb.GetWorktreeDiffRequest` | `exa.language_server_pb.GetWorktreeDiffResponse` |
+| `GetBattleWorktreeDiff` | `unary` | `exa.language_server_pb.GetBattleWorktreeDiffRequest` | `exa.language_server_pb.GetBattleWorktreeDiffResponse` |
+| `CreateCitcWorkspace` | `unary` | `exa.language_server_pb.CreateCitcWorkspaceRequest` | `exa.language_server_pb.CreateCitcWorkspaceResponse` |
+| `SetWorkingDirectories` | `unary` | `exa.language_server_pb.SetWorkingDirectoriesRequest` | `exa.language_server_pb.SetWorkingDirectoriesResponse` |
+| `GetWorkingDirectories` | `unary` | `exa.language_server_pb.GetWorkingDirectoriesRequest` | `exa.language_server_pb.GetWorkingDirectoriesResponse` |
+| `GetJJWorktrees` | `unary` | `exa.language_server_pb.GetJJWorktreesRequest` | `exa.language_server_pb.GetJJWorktreesResponse` |
+| `WatchVersionControlState` | `server_streaming` | `exa.language_server_pb.WatchVersionControlStateRequest` | `exa.language_server_pb.WatchVersionControlStateResponse` |
+| `GetVersionControlFileContent` | `unary` | `exa.language_server_pb.GetVersionControlFileContentRequest` | `exa.language_server_pb.GetVersionControlFileContentResponse` |
+| `GetCommitDetails` | `unary` | `exa.language_server_pb.GetCommitDetailsRequest` | `exa.language_server_pb.GetCommitDetailsResponse` |
+| `CheckoutCommit` | `unary` | `exa.language_server_pb.CheckoutCommitRequest` | `exa.language_server_pb.CheckoutCommitResponse` |
+| `DiscardFileChanges` | `unary` | `exa.language_server_pb.DiscardFileChangesRequest` | `exa.language_server_pb.DiscardFileChangesResponse` |
+| `FigSync` | `unary` | `exa.language_server_pb.FigSyncRequest` | `exa.language_server_pb.FigSyncResponse` |
+| `FigCommit` | `unary` | `exa.language_server_pb.FigCommitRequest` | `exa.language_server_pb.FigCommitResponse` |
+| `FigAmend` | `unary` | `exa.language_server_pb.FigAmendRequest` | `exa.language_server_pb.FigAmendResponse` |
+| `FigUpload` | `unary` | `exa.language_server_pb.FigUploadRequest` | `exa.language_server_pb.FigUploadResponse` |
+| `JjSync` | `unary` | `exa.language_server_pb.JjSyncRequest` | `exa.language_server_pb.JjSyncResponse` |
+| `JjCommit` | `unary` | `exa.language_server_pb.JjCommitRequest` | `exa.language_server_pb.JjCommitResponse` |
+| `JjSquash` | `unary` | `exa.language_server_pb.JjSquashRequest` | `exa.language_server_pb.JjSquashResponse` |
+| `JjUpload` | `unary` | `exa.language_server_pb.JjUploadRequest` | `exa.language_server_pb.JjUploadResponse` |
+| `JjAbandon` | `unary` | `exa.language_server_pb.JjAbandonRequest` | `exa.language_server_pb.JjAbandonResponse` |
+| `CogSync` | `unary` | `exa.language_server_pb.CogSyncRequest` | `exa.language_server_pb.CogSyncResponse` |
+| `CogCommit` | `unary` | `exa.language_server_pb.CogCommitRequest` | `exa.language_server_pb.CogCommitResponse` |
+| `CogUpload` | `unary` | `exa.language_server_pb.CogUploadRequest` | `exa.language_server_pb.CogUploadResponse` |
+| `CogSquash` | `unary` | `exa.language_server_pb.CogSquashRequest` | `exa.language_server_pb.CogSquashResponse` |
+| `RepoSync` | `unary` | `exa.language_server_pb.RepoSyncRequest` | `exa.language_server_pb.RepoSyncResponse` |
+| `RepoCommit` | `unary` | `exa.language_server_pb.RepoCommitRequest` | `exa.language_server_pb.RepoCommitResponse` |
+| `RepoAmend` | `unary` | `exa.language_server_pb.RepoAmendRequest` | `exa.language_server_pb.RepoAmendResponse` |
+| `RepoUpload` | `unary` | `exa.language_server_pb.RepoUploadRequest` | `exa.language_server_pb.RepoUploadResponse` |
+| `GitStage` | `unary` | `exa.language_server_pb.GitStageRequest` | `exa.language_server_pb.GitStageResponse` |
+| `GitUnstage` | `unary` | `exa.language_server_pb.GitUnstageRequest` | `exa.language_server_pb.GitUnstageResponse` |
+| `GitCommit` | `unary` | `exa.language_server_pb.GitCommitRequest` | `exa.language_server_pb.GitCommitResponse` |
+| `GitDiscard` | `unary` | `exa.language_server_pb.GitDiscardRequest` | `exa.language_server_pb.GitDiscardResponse` |
+| `GitPush` | `unary` | `exa.language_server_pb.GitPushRequest` | `exa.language_server_pb.GitPushResponse` |
+| `GenerateCommitMessage` | `unary` | `exa.language_server_pb.GenerateCommitMessageRequest` | `exa.language_server_pb.GenerateCommitMessageResponse` |
+| `RecordCommitMessageSave` | `unary` | `exa.language_server_pb.RecordCommitMessageSaveRequest` | `exa.language_server_pb.RecordCommitMessageSaveResponse` |
+| `UpdatePRForWorktree` | `unary` | `exa.language_server_pb.UpdatePRForWorktreeRequest` | `exa.language_server_pb.UpdatePRForWorktreeResponse` |
+| `SendActionToChatPanel` | `unary` | `exa.language_server_pb.SendActionToChatPanelRequest` | `exa.language_server_pb.SendActionToChatPanelResponse` |
+| `GetUserSettings` | `unary` | `exa.language_server_pb.GetUserSettingsRequest` | `exa.language_server_pb.GetUserSettingsResponse` |
+| `SetUserSettings` | `unary` | `exa.language_server_pb.SetUserSettingsRequest` | `exa.language_server_pb.SetUserSettingsResponse` |
+| `GetGeminiApiKeyStatus` | `unary` | `exa.language_server_pb.GetGeminiApiKeyStatusRequest` | `exa.language_server_pb.GetGeminiApiKeyStatusResponse` |
+| `SetGeminiApiKey` | `unary` | `exa.language_server_pb.SetGeminiApiKeyRequest` | `exa.language_server_pb.SetGeminiApiKeyResponse` |
+| `FetchUserInfo` | `unary` | `exa.language_server_pb.FetchUserInfoRequest` | `exa.language_server_pb.FetchUserInfoResponse` |
+| `SetUserInfo` | `unary` | `exa.language_server_pb.SetUserInfoRequest` | `exa.language_server_pb.SetUserInfoResponse` |
+| `GetDebugDiagnostics` | `unary` | `exa.language_server_pb.GetDebugDiagnosticsRequest` | `exa.language_server_pb.GetDebugDiagnosticsResponse` |
+| `DumpFlightRecorder` | `unary` | `exa.language_server_pb.DumpFlightRecorderRequest` | `exa.language_server_pb.DumpFlightRecorderResponse` |
+| `DumpPprof` | `unary` | `exa.language_server_pb.DumpPprofRequest` | `exa.language_server_pb.DumpPprofResponse` |
+| `GetUserStatus` | `unary` | `exa.language_server_pb.GetUserStatusRequest` | `exa.language_server_pb.GetUserStatusResponse` |
+| `GetProfileData` | `unary` | `exa.language_server_pb.GetProfileDataRequest` | `exa.language_server_pb.GetProfileDataResponse` |
+| `GetChangelog` | `unary` | `exa.language_server_pb.GetChangelogRequest` | `exa.language_server_pb.GetChangelogResponse` |
+| `Exit` | `unary` | `exa.language_server_pb.ExitRequest` | `exa.language_server_pb.ExitResponse` |
+| `Restart` | `unary` | `exa.language_server_pb.RestartRequest` | `exa.language_server_pb.RestartResponse` |
+| `ListLicenses` | `unary` | `exa.language_server_pb.ListLicensesRequest` | `exa.language_server_pb.ListLicensesResponse` |
+| `SelectLicense` | `unary` | `exa.language_server_pb.SelectLicenseRequest` | `exa.language_server_pb.SelectLicenseResponse` |
+| `SelfAssignLicense` | `unary` | `exa.language_server_pb.SelfAssignLicenseRequest` | `exa.language_server_pb.SelfAssignLicenseResponse` |
+| `SearchGcpProjects` | `unary` | `exa.language_server_pb.SearchGcpProjectsRequest` | `exa.language_server_pb.SearchGcpProjectsResponse` |
+| `GetUserTrajectoryDebug` | `unary` | `exa.language_server_pb.GetUserTrajectoryDebugRequest` | `exa.language_server_pb.GetUserTrajectoryDebugResponse` |
+| `UpdateConversationAnnotations` | `unary` | `exa.language_server_pb.UpdateConversationAnnotationsRequest` | `exa.language_server_pb.UpdateConversationAnnotationsResponse` |
+| `StartCascade` | `unary` | `exa.language_server_pb.StartCascadeRequest` | `exa.language_server_pb.StartCascadeResponse` |
+| `LoadSharedTrajectory` | `unary` | `exa.language_server_pb.LoadSharedTrajectoryRequest` | `exa.language_server_pb.LoadSharedTrajectoryResponse` |
+| `GetSlashCommands` | `unary` | `exa.language_server_pb.GetSlashCommandsRequest` | `exa.language_server_pb.GetSlashCommandsResponse` |
+| `StartBattleMode` | `unary` | `exa.language_server_pb.StartBattleModeRequest` | `exa.language_server_pb.StartBattleModeResponse` |
+| `GetContribVariants` | `unary` | `exa.language_server_pb.GetContribVariantsRequest` | `exa.language_server_pb.GetContribVariantsResponse` |
+| `EndBattleMode` | `unary` | `exa.language_server_pb.EndBattleModeRequest` | `exa.language_server_pb.EndBattleModeResponse` |
+| `EliminateBattleModeArm` | `unary` | `exa.language_server_pb.EliminateBattleModeArmRequest` | `exa.language_server_pb.EliminateBattleModeArmResponse` |
+| `ForkConversation` | `unary` | `exa.language_server_pb.ForkConversationRequest` | `exa.language_server_pb.ForkConversationResponse` |
+| `CancelCascadeInvocation` | `unary` | `exa.language_server_pb.CancelCascadeInvocationRequest` | `exa.language_server_pb.CancelCascadeInvocationResponse` |
+| `ForceStopCascadeTree` | `unary` | `exa.language_server_pb.ForceStopCascadeTreeRequest` | `exa.language_server_pb.ForceStopCascadeTreeResponse` |
+| `CancelCascadeSteps` | `unary` | `exa.language_server_pb.CancelCascadeStepsRequest` | `exa.language_server_pb.CancelCascadeStepsResponse` |
+| `SkipBrowserSubagent` | `unary` | `exa.language_server_pb.SkipBrowserSubagentRequest` | `exa.language_server_pb.SkipBrowserSubagentResponse` |
+| `GetCascadeModelConfigData` | `unary` | `exa.language_server_pb.GetCascadeModelConfigDataRequest` | `exa.codeium_common_pb.CascadeModelConfigData` |
+| `SendUserCascadeMessage` | `unary` | `exa.language_server_pb.SendUserCascadeMessageRequest` | `exa.language_server_pb.SendUserCascadeMessageResponse` |
+| `DetectBattleModeAutoTrigger` | `unary` | `exa.language_server_pb.DetectBattleModeAutoTriggerRequest` | `exa.language_server_pb.DetectBattleModeAutoTriggerResponse` |
+| `SignalExecutableIdle` | `unary` | `exa.language_server_pb.SignalExecutableIdleRequest` | `exa.language_server_pb.SignalExecutableIdleResponse` |
+| `WaitForConversationFullyIdle` | `unary` | `exa.language_server_pb.WaitForConversationFullyIdleRequest` | `exa.language_server_pb.WaitForConversationFullyIdleResponse` |
+| `DeleteQueuedUserInputStep` | `unary` | `exa.language_server_pb.DeleteQueuedUserInputStepRequest` | `exa.language_server_pb.DeleteQueuedUserInputStepResponse` |
+| `RevertToCascadeStep` | `unary` | `exa.language_server_pb.RevertToCascadeStepRequest` | `exa.language_server_pb.RevertToCascadeStepResponse` |
+| `GetRevertPreview` | `unary` | `exa.language_server_pb.GetRevertPreviewRequest` | `exa.language_server_pb.GetRevertPreviewResponse` |
+| `GetAllCascadeTrajectories` | `unary` | `exa.language_server_pb.GetAllCascadeTrajectoriesRequest` | `exa.language_server_pb.GetAllCascadeTrajectoriesResponse` |
+| `HandleCascadeUserInteraction` | `unary` | `exa.language_server_pb.HandleCascadeUserInteractionRequest` | `exa.language_server_pb.HandleCascadeUserInteractionResponse` |
+| `AcknowledgeCascadeCodeEdit` | `unary` | `exa.language_server_pb.AcknowledgeCascadeCodeEditRequest` | `exa.language_server_pb.AcknowledgeCascadeCodeEditResponse` |
+| `AcknowledgeCodeActionStep` | `unary` | `exa.language_server_pb.AcknowledgeCodeActionStepRequest` | `exa.language_server_pb.AcknowledgeCodeActionStepResponse` |
+| `GetCodeValidationStates` | `unary` | `exa.language_server_pb.GetCodeValidationStatesRequest` | `exa.language_server_pb.GetCodeValidationStatesResponse` |
+| `DeleteCascadeTrajectory` | `unary` | `exa.language_server_pb.DeleteCascadeTrajectoryRequest` | `exa.language_server_pb.DeleteCascadeTrajectoryResponse` |
+| `GetConversationMetadata` | `unary` | `exa.language_server_pb.GetConversationMetadataRequest` | `exa.language_server_pb.GetConversationMetadataResponse` |
+| `WarmUpAgentProcess` | `unary` | `exa.language_server_pb.WarmUpAgentProcessRequest` | `exa.language_server_pb.WarmUpAgentProcessResponse` |
+| `WarmUpEnvironment` | `unary` | `exa.language_server_pb.WarmUpEnvironmentRequest` | `exa.language_server_pb.WarmUpEnvironmentResponse` |
+| `FetchSandboxPort` | `unary` | `exa.language_server_pb.FetchSandboxPortRequest` | `exa.language_server_pb.FetchSandboxPortResponse` |
+| `GetVoiceCallDebug` | `unary` | `exa.language_server_pb.GetVoiceCallDebugRequest` | `exa.language_server_pb.GetVoiceCallDebugResponse` |
+| `GetTurnDiff` | `unary` | `exa.language_server_pb.GetTurnDiffRequest` | `exa.language_server_pb.GetTurnDiffResponse` |
+| `GetTrajectoryFileDiffs` | `unary` | `exa.language_server_pb.GetTrajectoryFileDiffsRequest` | `exa.language_server_pb.GetTrajectoryFileDiffsResponse` |
+| `GetCodeActionDiff` | `unary` | `exa.language_server_pb.GetCodeActionDiffRequest` | `exa.language_server_pb.GetCodeActionDiffResponse` |
+| `InitializeCascadePanelState` | `unary` | `exa.language_server_pb.InitializeCascadePanelStateRequest` | `exa.language_server_pb.InitializeCascadePanelStateResponse` |
+| `StreamCascadeReactiveUpdates` | `server_streaming` | `exa.reactive_component_pb.StreamReactiveUpdatesRequest` | `exa.reactive_component_pb.StreamReactiveUpdatesResponse` |
+| `StreamAgentStateUpdates` | `server_streaming` | `exa.jetski_cortex_pb.StreamAgentStateUpdatesRequest` | `exa.jetski_cortex_pb.StreamAgentStateUpdatesResponse` |
+| `RequestAgentStatePageUpdate` | `unary` | `exa.jetski_cortex_pb.AgentStatePageUpdateRequest` | `exa.jetski_cortex_pb.AgentStatePageUpdateResponse` |
+| `RefreshMcpServers` | `unary` | `exa.language_server_pb.RefreshMcpServersRequest` | `exa.language_server_pb.RefreshMcpServersResponse` |
+| `ToggleMcpServer` | `unary` | `exa.language_server_pb.ToggleMcpServerRequest` | `exa.language_server_pb.ToggleMcpServerResponse` |
+| `GetMcpServerStates` | `unary` | `exa.language_server_pb.GetMcpServerStatesRequest` | `exa.language_server_pb.GetMcpServerStatesResponse` |
+| `SubscribeToMcpServerStates` | `server_streaming` | `exa.language_server_pb.SubscribeToMcpServerStatesRequest` | `exa.language_server_pb.SubscribeToMcpServerStatesResponse` |
+| `CompleteMcpOAuth` | `unary` | `exa.language_server_pb.CompleteMcpOAuthRequest` | `exa.language_server_pb.CompleteMcpOAuthResponse` |
+| `DisconnectMcpOAuth` | `unary` | `exa.language_server_pb.DisconnectMcpOAuthRequest` | `exa.language_server_pb.DisconnectMcpOAuthResponse` |
+| `StartMcpOAuthSignIn` | `unary` | `exa.language_server_pb.StartMcpOAuthSignInRequest` | `exa.language_server_pb.StartMcpOAuthSignInResponse` |
+| `ProbeMcpServerAuth` | `unary` | `exa.language_server_pb.ProbeMcpServerAuthRequest` | `exa.language_server_pb.ProbeMcpServerAuthResponse` |
+| `StreamTerminalShellCommand` | `client_streaming` | `exa.codeium_common_pb.TerminalShellCommandStreamChunk` | `exa.language_server_pb.StreamTerminalShellCommandResponse` |
+| `CreateTerminal` | `unary` | `exa.language_server_pb.CreateTerminalRequest` | `exa.language_server_pb.CreateTerminalResponse` |
+| `StreamTerminalOutput` | `server_streaming` | `exa.language_server_pb.StreamTerminalOutputRequest` | `exa.language_server_pb.StreamTerminalOutputResponse` |
+| `SendTerminalInput` | `unary` | `exa.language_server_pb.SendTerminalInputRequest` | `exa.language_server_pb.SendTerminalInputResponse` |
+| `CloseTerminal` | `unary` | `exa.language_server_pb.CloseTerminalRequest` | `exa.language_server_pb.CloseTerminalResponse` |
+| `ListTerminals` | `unary` | `exa.language_server_pb.ListTerminalsRequest` | `exa.language_server_pb.ListTerminalsResponse` |
+| `ListBackgroundTasks` | `unary` | `exa.language_server_pb.ListBackgroundTasksRequest` | `exa.language_server_pb.ListBackgroundTasksResponse` |
+| `GetModelResponse` | `unary` | `exa.language_server_pb.GetModelResponseRequest` | `exa.language_server_pb.GetModelResponseResponse` |
+| `StreamModelResponse` | `server_streaming` | `exa.language_server_pb.GetModelResponseRequest` | `exa.language_server_pb.StreamModelResponseResponse` |
+| `SaveMediaAsArtifact` | `unary` | `exa.language_server_pb.SaveMediaAsArtifactRequest` | `exa.language_server_pb.SaveMediaAsArtifactResponse` |
+| `DeleteMediaArtifact` | `unary` | `exa.language_server_pb.DeleteMediaArtifactRequest` | `exa.language_server_pb.DeleteMediaArtifactResponse` |
+| `GetMendelFlags` | `unary` | `exa.language_server_pb.GetMendelFlagsRequest` | `exa.language_server_pb.GetMendelFlagsResponse` |
+| `SetMendelFlagOverrides` | `unary` | `exa.language_server_pb.SetMendelFlagOverridesRequest` | `exa.language_server_pb.SetMendelFlagOverridesResponse` |
+| `GetAllWorkflows` | `unary` | `exa.language_server_pb.GetAllWorkflowsRequest` | `exa.language_server_pb.GetAllWorkflowsResponse` |
+| `CopyBuiltinWorkflowToWorkspace` | `unary` | `exa.language_server_pb.CopyBuiltinWorkflowToWorkspaceRequest` | `exa.language_server_pb.CopyBuiltinWorkflowToWorkspaceResponse` |
+| `GetAllRules` | `unary` | `exa.language_server_pb.GetAllRulesRequest` | `exa.language_server_pb.GetAllRulesResponse` |
+| `GetAllSkills` | `unary` | `exa.language_server_pb.GetAllSkillsRequest` | `exa.language_server_pb.GetAllSkillsResponse` |
+| `GetCustomizationStates` | `unary` | `exa.language_server_pb.GetCustomizationStatesRequest` | `exa.language_server_pb.GetCustomizationStatesResponse` |
+| `GenerateSkillInstallationCL` | `unary` | `exa.language_server_pb.GenerateSkillInstallationCLRequest` | `exa.language_server_pb.GenerateSkillInstallationCLResponse` |
+| `ScanSkillsConfigFile` | `unary` | `exa.language_server_pb.ScanSkillsConfigFileRequest` | `exa.language_server_pb.ScanSkillsConfigFileResponse` |
+| `ListMcpResources` | `unary` | `exa.language_server_pb.ListMcpResourcesRequest` | `exa.language_server_pb.ListMcpResourcesResponse` |
+| `ListMcpPrompts` | `unary` | `exa.language_server_pb.ListMcpPromptsRequest` | `exa.language_server_pb.ListMcpPromptsResponse` |
+| `GetMcpPrompt` | `unary` | `exa.language_server_pb.GetMcpPromptRequest` | `exa.language_server_pb.GetMcpPromptResponse` |
+| `GetMcpAppResource` | `unary` | `exa.language_server_pb.GetMcpAppResourceRequest` | `exa.language_server_pb.GetMcpAppResourceResponse` |
+| `LaunchMcpApp` | `unary` | `exa.language_server_pb.LaunchMcpAppRequest` | `exa.language_server_pb.LaunchMcpAppResponse` |
+| `CallMcpAppTool` | `unary` | `exa.language_server_pb.CallMcpAppToolRequest` | `exa.language_server_pb.CallMcpAppToolResponse` |
+| `CreateCustomizationFile` | `unary` | `exa.language_server_pb.CreateCustomizationFileRequest` | `exa.language_server_pb.CreateCustomizationFileResponse` |
+| `ListCustomizationPathsByFile` | `unary` | `exa.language_server_pb.ListCustomizationPathsByFileRequest` | `exa.language_server_pb.ListCustomizationPathsByFileResponse` |
+| `UpdateCustomizationPathsFile` | `unary` | `exa.language_server_pb.UpdateCustomizationPathsFileRequest` | `exa.language_server_pb.UpdateCustomizationPathsFileResponse` |
+| `RecordUserGrep` | `unary` | `exa.language_server_pb.RecordUserGrepRequest` | `exa.language_server_pb.RecordUserGrepResponse` |
+| `CreateTrajectoryShare` | `unary` | `exa.language_server_pb.CreateTrajectoryShareRequest` | `exa.language_server_pb.CreateTrajectoryShareResponse` |
+| `GetCascadeTrajectory` | `unary` | `exa.language_server_pb.GetCascadeTrajectoryRequest` | `exa.language_server_pb.GetCascadeTrajectoryResponse` |
+| `GetArtifactSnapshots` | `unary` | `exa.language_server_pb.GetArtifactSnapshotsRequest` | `exa.language_server_pb.GetArtifactSnapshotsResponse` |
+| `GetCascadeTrajectorySteps` | `unary` | `exa.language_server_pb.GetCascadeTrajectoryStepsRequest` | `exa.language_server_pb.GetCascadeTrajectoryStepsResponse` |
+| `GetTrajectoryTurns` | `unary` | `exa.language_server_pb.GetTrajectoryTurnsRequest` | `exa.language_server_pb.GetTrajectoryTurnsResponse` |
+| `GetChapterTitles` | `unary` | `exa.language_server_pb.GetChapterTitlesRequest` | `exa.language_server_pb.GetChapterTitlesResponse` |
+| `GetFeedPost` | `unary` | `exa.language_server_pb.GetFeedPostRequest` | `exa.language_server_pb.GetFeedPostResponse` |
+| `GetCascadeTrajectoryGeneratorMetadata` | `unary` | `exa.language_server_pb.GetCascadeTrajectoryGeneratorMetadataRequest` | `exa.language_server_pb.GetCascadeTrajectoryGeneratorMetadataResponse` |
+| `GetCascadeTrajectoryExecutorMetadatas` | `unary` | `exa.language_server_pb.GetCascadeTrajectoryExecutorMetadatasRequest` | `exa.language_server_pb.GetCascadeTrajectoryExecutorMetadatasResponse` |
+| `ConvertTrajectoryToMarkdown` | `unary` | `exa.language_server_pb.ConvertTrajectoryToMarkdownRequest` | `exa.language_server_pb.ConvertTrajectoryToMarkdownResponse` |
+| `LoadTrajectory` | `unary` | `exa.language_server_pb.LoadTrajectoryRequest` | `exa.language_server_pb.LoadTrajectoryResponse` |
+| `ImportProjectFromUrl` | `unary` | `exa.language_server_pb.ImportProjectFromUrlRequest` | `exa.language_server_pb.ImportProjectFromUrlResponse` |
+| `GetAvailableCascadePlugins` | `unary` | `exa.language_server_pb.GetAvailableCascadePluginsRequest` | `exa.language_server_pb.GetAvailableCascadePluginsResponse` |
+| `InstallCascadePlugin` | `unary` | `exa.language_server_pb.InstallCascadePluginRequest` | `exa.language_server_pb.InstallCascadePluginResponse` |
+| `GetCascadePluginById` | `unary` | `exa.language_server_pb.GetCascadePluginByIdRequest` | `exa.language_server_pb.GetCascadePluginByIdResponse` |
+| `GetAllPlugins` | `unary` | `exa.language_server_pb.GetAllPluginsRequest` | `exa.language_server_pb.GetAllPluginsResponse` |
+| `SubscribeToPlugins` | `server_streaming` | `exa.language_server_pb.SubscribeToPluginsRequest` | `exa.language_server_pb.SubscribeToPluginsResponse` |
+| `GetPlugin` | `unary` | `exa.language_server_pb.GetPluginRequest` | `exa.language_server_pb.GetPluginResponse` |
+| `ResolveCommandPlugin` | `unary` | `exa.language_server_pb.ResolveCommandPluginRequest` | `exa.language_server_pb.ResolveCommandPluginResponse` |
+| `ListPluginAuthProviders` | `unary` | `exa.language_server_pb.ListPluginAuthProvidersRequest` | `exa.language_server_pb.ListPluginAuthProvidersResponse` |
+| `SignInPluginAuthProvider` | `unary` | `exa.language_server_pb.SignInPluginAuthProviderRequest` | `exa.language_server_pb.SignInPluginAuthProviderResponse` |
+| `SignOutPluginAuthProvider` | `unary` | `exa.language_server_pb.SignOutPluginAuthProviderRequest` | `exa.language_server_pb.SignOutPluginAuthProviderResponse` |
+| `StartPluginAuthSignIn` | `unary` | `exa.language_server_pb.StartPluginAuthSignInRequest` | `exa.language_server_pb.StartPluginAuthSignInResponse` |
+| `SetDefaultPluginAuthAccount` | `unary` | `exa.language_server_pb.SetDefaultPluginAuthAccountRequest` | `exa.language_server_pb.SetDefaultPluginAuthAccountResponse` |
+| `SetPluginAuthAccountLabel` | `unary` | `exa.language_server_pb.SetPluginAuthAccountLabelRequest` | `exa.language_server_pb.SetPluginAuthAccountLabelResponse` |
+| `GetRemotePluginAccessToken` | `unary` | `exa.language_server_pb.GetRemotePluginAccessTokenRequest` | `exa.language_server_pb.GetRemotePluginAccessTokenResponse` |
+| `ValidateRemotePluginSession` | `unary` | `exa.language_server_pb.ValidateRemotePluginSessionRequest` | `exa.language_server_pb.ValidateRemotePluginSessionResponse` |
+| `ListPluginPermissionGrants` | `unary` | `exa.language_server_pb.ListPluginPermissionGrantsRequest` | `exa.language_server_pb.ListPluginPermissionGrantsResponse` |
+| `RevokePluginPermissionGrant` | `unary` | `exa.language_server_pb.RevokePluginPermissionGrantRequest` | `exa.language_server_pb.RevokePluginPermissionGrantResponse` |
+| `GetBuildWithGooglePlugins` | `unary` | `exa.language_server_pb.GetBuildWithGooglePluginsRequest` | `exa.language_server_pb.GetBuildWithGooglePluginsResponse` |
+| `DownloadBuildWithGooglePlugin` | `unary` | `exa.language_server_pb.DownloadBuildWithGooglePluginRequest` | `exa.language_server_pb.DownloadBuildWithGooglePluginResponse` |
+| `DeletePlugin` | `unary` | `exa.language_server_pb.DeletePluginRequest` | `exa.language_server_pb.DeletePluginResponse` |
+| `DeleteSkill` | `unary` | `exa.language_server_pb.DeleteSkillRequest` | `exa.language_server_pb.DeleteSkillResponse` |
+| `SearchMarketplace` | `unary` | `exa.language_server_pb.SearchMarketplaceRequest` | `exa.language_server_pb.SearchMarketplaceResponse` |
+| `GetMarketplaceCustomization` | `unary` | `exa.language_server_pb.GetMarketplaceCustomizationRequest` | `exa.language_server_pb.GetMarketplaceCustomizationResponse` |
+| `GetMarketplaceBundles` | `unary` | `exa.language_server_pb.GetMarketplaceBundlesRequest` | `exa.language_server_pb.GetMarketplaceBundlesResponse` |
+| `GetMarketplaceFeatured` | `unary` | `exa.language_server_pb.GetMarketplaceFeaturedRequest` | `exa.language_server_pb.GetMarketplaceFeaturedResponse` |
+| `GetOnboardingPersonas` | `unary` | `exa.language_server_pb.GetOnboardingPersonasRequest` | `exa.language_server_pb.GetOnboardingPersonasResponse` |
+| `DetectExternalAgentMigrations` | `unary` | `exa.language_server_pb.DetectExternalAgentMigrationsRequest` | `exa.language_server_pb.DetectExternalAgentMigrationsResponse` |
+| `ImportExternalAgentMigrations` | `unary` | `exa.language_server_pb.ImportExternalAgentMigrationsRequest` | `exa.language_server_pb.ImportExternalAgentMigrationsResponse` |
+| `GetMarketplacePluginUpdates` | `unary` | `exa.language_server_pb.GetMarketplacePluginUpdatesRequest` | `exa.language_server_pb.GetMarketplacePluginUpdatesResponse` |
+| `DismissMarketplacePluginUpdates` | `unary` | `exa.language_server_pb.DismissMarketplacePluginUpdatesRequest` | `exa.language_server_pb.DismissMarketplacePluginUpdatesResponse` |
+| `InstallCustomization` | `unary` | `exa.language_server_pb.InstallCustomizationRequest` | `exa.language_server_pb.InstallCustomizationResponse` |
+| `IncludeBundleMember` | `unary` | `exa.language_server_pb.IncludeBundleMemberRequest` | `exa.language_server_pb.IncludeBundleMemberResponse` |
+| `ListCustomMarketplaces` | `unary` | `exa.language_server_pb.ListCustomMarketplacesRequest` | `exa.language_server_pb.ListCustomMarketplacesResponse` |
+| `AddCustomMarketplace` | `unary` | `exa.language_server_pb.AddCustomMarketplaceRequest` | `exa.language_server_pb.AddCustomMarketplaceResponse` |
+| `SyncCustomMarketplace` | `unary` | `exa.language_server_pb.SyncCustomMarketplaceRequest` | `exa.language_server_pb.SyncCustomMarketplaceResponse` |
+| `RemoveCustomMarketplace` | `unary` | `exa.language_server_pb.RemoveCustomMarketplaceRequest` | `exa.language_server_pb.RemoveCustomMarketplaceResponse` |
+| `UpdateCustomization` | `unary` | `exa.language_server_pb.UpdateCustomizationRequest` | `exa.language_server_pb.UpdateCustomizationResponse` |
+| `GetAgentScripts` | `unary` | `exa.language_server_pb.GetAgentScriptsRequest` | `exa.language_server_pb.GetAgentScriptsResponse` |
+| `ListProfiles` | `unary` | `exa.language_server_pb.ListProfilesRequest` | `exa.language_server_pb.ListProfilesResponse` |
+| `GetCascadeNuxes` | `unary` | `exa.language_server_pb.GetCascadeNuxesRequest` | `exa.language_server_pb.GetCascadeNuxesResponse` |
+| `SubscribeToNuxes` | `server_streaming` | `exa.language_server_pb.SubscribeToNuxesRequest` | `exa.language_server_pb.SubscribeToNuxesResponse` |
+| `DismissNuxEvent` | `unary` | `exa.language_server_pb.DismissNuxEventRequest` | `exa.language_server_pb.DismissNuxEventResponse` |
+| `RegisterInteraction` | `unary` | `exa.language_server_pb.RegisterInteractionRequest` | `exa.language_server_pb.RegisterInteractionResponse` |
+| `StreamAudioTranscription` | `server_streaming` | `exa.language_server_pb.StartAudioTranscriptionRequest` | `exa.language_server_pb.StreamAudioTranscriptionResponse` |
+| `SendAudioChunk` | `unary` | `exa.language_server_pb.SendAudioChunkRequest` | `exa.language_server_pb.SendAudioChunkResponse` |
+| `EndAudioSession` | `unary` | `exa.language_server_pb.EndAudioSessionRequest` | `exa.language_server_pb.EndAudioSessionResponse` |
+| `StartNarration` | `server_streaming` | `exa.language_server_pb.StartNarrationRequest` | `exa.language_server_pb.StreamNarrationResponse` |
+| `SendNarrationTurn` | `unary` | `exa.language_server_pb.SendNarrationTurnRequest` | `exa.language_server_pb.SendNarrationTurnResponse` |
+| `EndNarration` | `unary` | `exa.language_server_pb.EndNarrationRequest` | `exa.language_server_pb.EndNarrationResponse` |
+| `GetInputCompletion` | `unary` | `exa.language_server_pb.GetInputCompletionRequest` | `exa.language_server_pb.GetInputCompletionResponse` |
+| `SendInputCompletionFeedback` | `unary` | `exa.language_server_pb.SendInputCompletionFeedbackRequest` | `exa.language_server_pb.SendInputCompletionFeedbackResponse` |
+| `GetSuggestedUserInput` | `unary` | `exa.language_server_pb.GetSuggestedUserInputRequest` | `exa.language_server_pb.GetSuggestedUserInputResponse` |
+| `RecordAnalyticsEvent` | `unary` | `exa.language_server_pb.RecordAnalyticsEventRequest` | `exa.language_server_pb.RecordAnalyticsEventResponse` |
+| `RecordError` | `unary` | `exa.language_server_pb.RecordErrorRequest` | `exa.language_server_pb.RecordErrorResponse` |
+| `RecordObservabilityData` | `unary` | `exa.language_server_pb.RecordObservabilityDataRequest` | `exa.language_server_pb.RecordObservabilityDataResponse` |
+| `ListPages` | `unary` | `exa.language_server_pb.ListPagesRequest` | `exa.language_server_pb.ListPagesResponse` |
+| `BrowserValidateCascadeOrCancelOverlay` | `unary` | `exa.language_server_pb.BrowserValidateCascadeOrCancelOverlayRequest` | `exa.language_server_pb.BrowserValidateCascadeOrCancelOverlayResponse` |
+| `OpenUrl` | `unary` | `exa.language_server_pb.OpenUrlRequest` | `exa.language_server_pb.OpenUrlResponse` |
+| `FocusUserPage` | `unary` | `exa.language_server_pb.FocusUserPageRequest` | `exa.language_server_pb.FocusUserPageResponse` |
+| `CaptureConsoleLogs` | `unary` | `exa.language_server_pb.CaptureConsoleLogsRequest` | `exa.language_server_pb.CaptureConsoleLogsResponse` |
+| `HandleScreenRecording` | `unary` | `exa.language_server_pb.HandleScreenRecordingRequest` | `exa.language_server_pb.HandleScreenRecordingResponse` |
+| `CaptureScreenshot` | `unary` | `exa.language_server_pb.CaptureScreenshotRequest` | `exa.language_server_pb.CaptureScreenshotResponse` |
+| `SmartOpenBrowser` | `unary` | `exa.language_server_pb.SmartOpenBrowserRequest` | `exa.language_server_pb.SmartOpenBrowserResponse` |
+| `SimulateSegFault` | `unary` | `exa.language_server_pb.SimulateSegFaultRequest` | `exa.language_server_pb.SimulateSegFaultResponse` |
+| `ReconnectExtensionServer` | `unary` | `exa.language_server_pb.ReconnectExtensionServerRequest` | `exa.language_server_pb.ReconnectExtensionServerResponse` |
+| `SetCloudCodeURL` | `unary` | `exa.language_server_pb.SetCloudCodeURLRequest` | `exa.language_server_pb.SetCloudCodeURLResponse` |
+| `GetTokenBase` | `unary` | `exa.language_server_pb.GetTokenBaseRequest` | `exa.language_server_pb.GetTokenBaseResponse` |
+| `RunCommand` | `unary` | `exa.language_server_pb.RunCommandRequest` | `exa.language_server_pb.RunCommandResponse` |
+| `ValidateTerminalSetupScript` | `unary` | `exa.language_server_pb.ValidateTerminalSetupScriptRequest` | `exa.language_server_pb.ValidateTerminalSetupScriptResponse` |
+| `JetboxWriteState` | `unary` | `exa.language_server_pb.JetboxWriteStateRequest` | `exa.language_server_pb.JetboxWriteStateResponse` |
+| `JetboxSubscribeToState` | `server_streaming` | `exa.language_server_pb.JetboxSubscribeToStateRequest` | `exa.language_server_pb.JetboxSubscribeToStateResponse` |
+| `JetboxReadAppState` | `unary` | `exa.language_server_pb.JetboxReadAppStateRequest` | `exa.language_server_pb.JetboxReadAppStateResponse` |
+| `JetboxReadUserConfig` | `unary` | `exa.language_server_pb.JetboxReadUserConfigRequest` | `exa.language_server_pb.JetboxReadUserConfigResponse` |
+| `JetboxWriteSummary` | `unary` | `exa.language_server_pb.JetboxWriteSummaryRequest` | `exa.language_server_pb.JetboxWriteSummaryResponse` |
+| `JetboxDeleteSummary` | `unary` | `exa.language_server_pb.JetboxDeleteSummaryRequest` | `exa.language_server_pb.JetboxDeleteSummaryResponse` |
+| `GetClientStorageItems` | `unary` | `exa.language_server_pb.GetClientStorageItemsRequest` | `exa.language_server_pb.GetClientStorageItemsResponse` |
+| `UpdateClientStorageItems` | `unary` | `exa.language_server_pb.UpdateClientStorageItemsRequest` | `exa.language_server_pb.UpdateClientStorageItemsResponse` |
+| `JetboxSubscribeToSummaries` | `server_streaming` | `exa.language_server_pb.JetboxSubscribeToSummariesRequest` | `exa.language_server_pb.JetboxSubscribeToSummariesResponse` |
+| `JetboxSubscribeToGcertState` | `server_streaming` | `exa.language_server_pb.JetboxSubscribeToGcertStateRequest` | `exa.language_server_pb.JetboxSubscribeToGcertStateResponse` |
+| `JetboxSubscribeToOAuthState` | `server_streaming` | `exa.language_server_pb.JetboxSubscribeToOAuthStateRequest` | `exa.language_server_pb.JetboxSubscribeToOAuthStateResponse` |
+| `SearchFiles` | `unary` | `exa.language_server_pb.SearchFilesRequest` | `exa.language_server_pb.SearchFilesResponse` |
+| `SearchCode` | `unary` | `exa.language_server_pb.SearchCodeRequest` | `exa.language_server_pb.SearchCodeResponse` |
+| `StreamSearchCode` | `server_streaming` | `exa.language_server_pb.SearchCodeRequest` | `exa.language_server_pb.StreamSearchCodeResponse` |
+| `SearchConversations` | `unary` | `exa.language_server_pb.SearchConversationsRequest` | `exa.language_server_pb.SearchConversationsResponse` |
+| `GetAgentTeamMetadata` | `unary` | `exa.language_server_pb.GetAgentTeamMetadataRequest` | `exa.language_server_pb.GetAgentTeamMetadataResponse` |
+| `GetCodeFrequencyForRepo` | `unary` | `exa.language_server_pb.GetCodeFrequencyForRepoRequest` | `exa.language_server_pb.GetCodeFrequencyForRepoResponse` |
+| `SendAgentMessage` | `unary` | `exa.language_server_pb.SendAgentMessageRequest` | `exa.language_server_pb.SendAgentMessageResponse` |
+| `DeleteAgentMessage` | `unary` | `exa.language_server_pb.DeleteAgentMessageRequest` | `exa.language_server_pb.DeleteAgentMessageResponse` |
+| `GetLoadCodeAssist` | `unary` | `exa.language_server_pb.GetLoadCodeAssistRequest` | `exa.language_server_pb.GetLoadCodeAssistResponse` |
+| `GetAvailableModels` | `unary` | `exa.language_server_pb.GetAvailableModelsRequest` | `exa.language_server_pb.GetAvailableModelsResponse` |
+| `RetrieveUserQuotaSummary` | `unary` | `exa.language_server_pb.RetrieveUserQuotaSummaryRequest` | `exa.language_server_pb.RetrieveUserQuotaSummaryResponse` |
+| `ClaimBankedQuotaReset` | `unary` | `exa.language_server_pb.ClaimBankedQuotaResetRequest` | `exa.language_server_pb.ClaimBankedQuotaResetResponse` |
+| `CreateProject` | `unary` | `exa.language_server_pb.CreateProjectRequest` | `exa.language_server_pb.CreateProjectResponse` |
+| `CreateMagicProject` | `unary` | `exa.language_server_pb.CreateMagicProjectRequest` | `exa.language_server_pb.CreateMagicProjectResponse` |
+| `OpenRiftWorkspace` | `unary` | `exa.language_server_pb.OpenRiftWorkspaceRequest` | `exa.language_server_pb.OpenRiftWorkspaceResponse` |
+| `ListRiftWorkspaces` | `unary` | `exa.language_server_pb.ListRiftWorkspacesRequest` | `exa.language_server_pb.ListRiftWorkspacesResponse` |
+| `GetPermissionSettings` | `unary` | `exa.language_server_pb.GetPermissionSettingsRequest` | `exa.language_server_pb.GetPermissionSettingsResponse` |
+| `UpdatePermissionSettings` | `unary` | `exa.language_server_pb.UpdatePermissionSettingsRequest` | `exa.language_server_pb.UpdatePermissionSettingsResponse` |
+| `UpdateProject` | `unary` | `exa.language_server_pb.UpdateProjectRequest` | `exa.language_server_pb.UpdateProjectResponse` |
+| `SetProjectArchived` | `unary` | `exa.language_server_pb.SetProjectArchivedRequest` | `exa.language_server_pb.SetProjectArchivedResponse` |
+| `DeleteProject` | `unary` | `exa.language_server_pb.DeleteProjectRequest` | `exa.language_server_pb.DeleteProjectResponse` |
+| `GenerateEnvironmentName` | `unary` | `exa.language_server_pb.GenerateEnvironmentNameRequest` | `exa.language_server_pb.GenerateEnvironmentNameResponse` |
+| `AddEnvironmentToProject` | `unary` | `exa.language_server_pb.AddEnvironmentToProjectRequest` | `exa.language_server_pb.AddEnvironmentToProjectResponse` |
+| `GetProjectTrustStatus` | `unary` | `exa.language_server_pb.GetProjectTrustStatusRequest` | `exa.language_server_pb.GetProjectTrustStatusResponse` |
+| `SetWorkspaceTrust` | `unary` | `exa.language_server_pb.SetWorkspaceTrustRequest` | `exa.language_server_pb.SetWorkspaceTrustResponse` |
+| `ResolveFolder` | `unary` | `exa.language_server_pb.ResolveFolderRequest` | `exa.language_server_pb.ResolveFolderResponse` |
+| `CloneGitHubRepo` | `unary` | `exa.language_server_pb.CloneGitHubRepoRequest` | `exa.language_server_pb.CloneGitHubRepoResponse` |
+| `ProjectUpdatesStream` | `server_streaming` | `exa.language_server_pb.ProjectUpdatesStreamRequest` | `exa.language_server_pb.ProjectUpdatesStreamResponse` |
+| `ReadProject` | `unary` | `exa.language_server_pb.ReadProjectRequest` | `exa.language_server_pb.ReadProjectResponse` |
+| `ReadProjects` | `unary` | `exa.language_server_pb.ReadProjectsRequest` | `exa.language_server_pb.ReadProjectsResponse` |
+| `ListProjects` | `unary` | `exa.language_server_pb.ListProjectsRequest` | `exa.language_server_pb.ListProjectsResponse` |
+| `ListResourceProviders` | `unary` | `exa.language_server_pb.ListResourceProvidersRequest` | `exa.language_server_pb.ListResourceProvidersResponse` |
+| `ListAvailableResources` | `unary` | `exa.language_server_pb.ListAvailableResourcesRequest` | `exa.language_server_pb.ListAvailableResourcesResponse` |
+| `ListRemotePlugins` | `unary` | `exa.language_server_pb.ListRemotePluginsRequest` | `exa.language_server_pb.ListRemotePluginsResponse` |
+| `DisconnectRemotePlugin` | `unary` | `exa.language_server_pb.DisconnectRemotePluginRequest` | `exa.language_server_pb.DisconnectRemotePluginResponse` |
+| `SetDefaultRemotePlugin` | `unary` | `exa.language_server_pb.SetDefaultRemotePluginRequest` | `exa.language_server_pb.SetDefaultRemotePluginResponse` |
+| `GetRemoteUserCredentialsConfig` | `unary` | `exa.language_server_pb.GetRemoteUserCredentialsConfigRequest` | `exa.language_server_pb.GetRemoteUserCredentialsConfigResponse` |
+| `ListRemoteUserCredentials` | `unary` | `exa.language_server_pb.ListRemoteUserCredentialsRequest` | `exa.language_server_pb.ListRemoteUserCredentialsResponse` |
+| `SaveRemoteUserCredential` | `unary` | `exa.language_server_pb.SaveRemoteUserCredentialRequest` | `exa.language_server_pb.SaveRemoteUserCredentialResponse` |
+| `DeleteRemoteUserCredential` | `unary` | `exa.language_server_pb.DeleteRemoteUserCredentialRequest` | `exa.language_server_pb.DeleteRemoteUserCredentialResponse` |
+| `GetDefaultProjectDir` | `unary` | `exa.language_server_pb.GetDefaultProjectDirRequest` | `exa.language_server_pb.GetDefaultProjectDirResponse` |
+| `GetAuthStatus` | `unary` | `exa.language_server_pb.GetAuthStatusRequest` | `exa.language_server_pb.GetAuthStatusResponse` |
+| `Login` | `unary` | `exa.language_server_pb.LoginRequest` | `exa.language_server_pb.LoginResponse` |
+| `GetLoginSession` | `unary` | `exa.language_server_pb.GetLoginSessionRequest` | `exa.language_server_pb.GetLoginSessionResponse` |
+| `CancelLogin` | `unary` | `exa.language_server_pb.CancelLoginRequest` | `exa.language_server_pb.CancelLoginResponse` |
+| `SwitchLoginToAuthCode` | `unary` | `exa.language_server_pb.SwitchLoginToAuthCodeRequest` | `exa.language_server_pb.SwitchLoginToAuthCodeResponse` |
+| `SubmitLoginAuthCode` | `unary` | `exa.language_server_pb.SubmitLoginAuthCodeRequest` | `exa.language_server_pb.SubmitLoginAuthCodeResponse` |
+| `AuthLogout` | `unary` | `exa.language_server_pb.AuthLogoutRequest` | `exa.language_server_pb.AuthLogoutResponse` |
+| `HasAuthToken` | `unary` | `exa.language_server_pb.HasAuthTokenRequest` | `exa.language_server_pb.HasAuthTokenResponse` |
+| `GetHubOAuthAccessToken` | `unary` | `exa.language_server_pb.GetHubOAuthAccessTokenRequest` | `exa.language_server_pb.GetHubOAuthAccessTokenResponse` |
+| `ValidateProject` | `unary` | `exa.language_server_pb.ValidateProjectRequest` | `exa.language_server_pb.ValidateProjectResponse` |
+| `GetGrantedScopes` | `unary` | `exa.language_server_pb.GetGrantedScopesRequest` | `exa.language_server_pb.GetGrantedScopesResponse` |
+| `CreateScratchProjectFolder` | `unary` | `exa.language_server_pb.CreateScratchProjectFolderRequest` | `exa.language_server_pb.CreateScratchProjectFolderResponse` |
+| `SetupJetskiChat` | `server_streaming` | `exa.language_server_pb.SetupJetskiChatRequest` | `exa.language_server_pb.SetupJetskiChatResponse` |
+| `GetServerConfiguration` | `unary` | `exa.language_server_pb.GetServerConfigurationRequest` | `exa.language_server_pb.GetServerConfigurationResponse` |
+| `GetCapabilities` | `unary` | `exa.language_server_pb.GetCapabilitiesRequest` | `exa.language_server_pb.GetCapabilitiesResponse` |
+| `FetchAdminControls` | `unary` | `exa.language_server_pb.FetchAdminControlsRequest` | `exa.language_server_pb.FetchAdminControlsResponse` |
+| `GetHover` | `unary` | `exa.language_server_pb.GetHoverRequest` | `exa.language_server_pb.GetHoverResponse` |
+| `GetDefinition` | `unary` | `exa.language_server_pb.GetDefinitionRequest` | `exa.language_server_pb.GetDefinitionResponse` |
+| `GetReferences` | `unary` | `exa.language_server_pb.GetReferencesRequest` | `exa.language_server_pb.GetReferencesResponse` |
+| `ApplyUpdate` | `unary` | `exa.language_server_pb.ApplyUpdateRequest` | `exa.language_server_pb.ApplyUpdateResponse` |
+| `GetUpdateStatus` | `unary` | `exa.language_server_pb.GetUpdateStatusRequest` | `exa.language_server_pb.GetUpdateStatusResponse` |
+| `SubscribeToAgentBrowserRequests` | `server_streaming` | `exa.language_server_pb.SubscribeToAgentBrowserRequestsRequest` | `exa.language_server_pb.SubscribeToAgentBrowserRequestsResponse` |
+| `FulfillAgentBrowserRequest` | `unary` | `exa.language_server_pb.FulfillAgentBrowserRequestRequest` | `exa.language_server_pb.FulfillAgentBrowserRequestResponse` |
+| `UpdateAgentBrowserSubscription` | `unary` | `exa.language_server_pb.UpdateAgentBrowserSubscriptionRequest` | `exa.language_server_pb.UpdateAgentBrowserSubscriptionResponse` |
+| `ListNativeMemories` | `unary` | `exa.language_server_pb.ListNativeMemoriesRequest` | `exa.language_server_pb.ListNativeMemoriesResponse` |
+| `GetNativeMemory` | `unary` | `exa.language_server_pb.GetNativeMemoryRequest` | `exa.language_server_pb.GetNativeMemoryResponse` |
+| `PutNativeMemory` | `unary` | `exa.language_server_pb.PutNativeMemoryRequest` | `exa.language_server_pb.PutNativeMemoryResponse` |
+| `DeleteNativeMemory` | `unary` | `exa.language_server_pb.DeleteNativeMemoryRequest` | `exa.language_server_pb.DeleteNativeMemoryResponse` |
+| `ClearNativeMemories` | `unary` | `exa.language_server_pb.ClearNativeMemoriesRequest` | `exa.language_server_pb.ClearNativeMemoriesResponse` |
+
+## `exa.opensearch_clients_pb.CodeIndexService` (4 methods)
+
+| Method | Kind | Request | Response |
+|---|---|---|---|
+| `OpenSearchAddRepository` | `unary` | `exa.opensearch_clients_pb.OpenSearchAddRepositoryRequest` | `exa.opensearch_clients_pb.OpenSearchAddRepositoryResponse` |
+| `OpenSearchGetIndex` | `unary` | `exa.opensearch_clients_pb.OpenSearchGetIndexRequest` | `exa.opensearch_clients_pb.OpenSearchGetIndexResponse` |
+| `HybridSearch` | `unary` | `exa.opensearch_clients_pb.HybridSearchRequest` | `exa.opensearch_clients_pb.HybridSearchResponse` |
+| `GraphSearch` | `unary` | `exa.opensearch_clients_pb.GraphSearchRequest` | `exa.opensearch_clients_pb.GraphSearchResponse` |
+
+## `exa.opensearch_clients_pb.KnowledgeBaseService` (20 methods)
+
+| Method | Kind | Request | Response |
+|---|---|---|---|
+| `KnowledgeBaseSearch` | `unary` | `exa.opensearch_clients_pb.KnowledgeBaseSearchRequest` | `exa.opensearch_clients_pb.KnowledgeBaseSearchResponse` |
+| `GetKnowledgeBaseScopeItems` | `unary` | `exa.opensearch_clients_pb.GetKnowledgeBaseScopeItemsRequest` | `exa.opensearch_clients_pb.GetKnowledgeBaseScopeItemsResponse` |
+| `GetKnowledgeBaseItemsFromScopeItems` | `unary` | `exa.opensearch_clients_pb.GetKnowledgeBaseItemsFromScopeItemsRequest` | `exa.opensearch_clients_pb.GetKnowledgeBaseItemsFromScopeItemsResponse` |
+| `IngestSlackData` | `unary` | `exa.opensearch_clients_pb.IngestSlackDataRequest` | `exa.opensearch_clients_pb.IngestSlackDataResponse` |
+| `IngestGithubData` | `unary` | `exa.opensearch_clients_pb.IngestGithubDataRequest` | `exa.opensearch_clients_pb.IngestGithubDataResponse` |
+| `IngestGoogleDriveData` | `unary` | `exa.opensearch_clients_pb.IngestGoogleDriveDataRequest` | `exa.opensearch_clients_pb.IngestGoogleDriveDataResponse` |
+| `IngestJiraData` | `unary` | `exa.opensearch_clients_pb.IngestJiraDataRequest` | `exa.opensearch_clients_pb.IngestJiraDataResponse` |
+| `IngestJiraPayload` | `unary` | `exa.opensearch_clients_pb.IngestJiraPayloadRequest` | `exa.opensearch_clients_pb.IngestJiraPayloadResponse` |
+| `ForwardSlackPayload` | `unary` | `exa.opensearch_clients_pb.ForwardSlackPayloadRequest` | `exa.opensearch_clients_pb.ForwardSlackPayloadResponse` |
+| `IngestSlackPayload` | `unary` | `exa.opensearch_clients_pb.IngestSlackPayloadRequest` | `exa.opensearch_clients_pb.IngestSlackPayloadResponse` |
+| `ConnectKnowledgeBaseAccount` | `unary` | `exa.opensearch_clients_pb.ConnectKnowledgeBaseAccountRequest` | `exa.opensearch_clients_pb.ConnectKnowledgeBaseAccountResponse` |
+| `DeleteKnowledgeBaseConnection` | `unary` | `exa.opensearch_clients_pb.DeleteKnowledgeBaseConnectionRequest` | `exa.opensearch_clients_pb.DeleteKnowledgeBaseConnectionResponse` |
+| `UpdateConnectorConfig` | `unary` | `exa.opensearch_clients_pb.UpdateConnectorConfigRequest` | `exa.opensearch_clients_pb.UpdateConnectorConfigResponse` |
+| `CancelKnowledgeBaseJobs` | `unary` | `exa.opensearch_clients_pb.CancelKnowledgeBaseJobsRequest` | `exa.opensearch_clients_pb.CancelKnowledgeBaseJobsResponse` |
+| `GetKnowledgeBaseConnectorState` | `unary` | `exa.opensearch_clients_pb.GetKnowledgeBaseConnectorStateRequest` | `exa.opensearch_clients_pb.GetKnowledgeBaseConnectorStateResponse` |
+| `GetKnowledgeBaseJobStates` | `unary` | `exa.opensearch_clients_pb.GetKnowledgeBaseJobStatesRequest` | `exa.opensearch_clients_pb.GetKnowledgeBaseJobStatesResponse` |
+| `AddUsers` | `unary` | `exa.opensearch_clients_pb.AddUsersRequest` | `exa.opensearch_clients_pb.AddUsersResponse` |
+| `AddGithubUsers` | `unary` | `exa.opensearch_clients_pb.AddGithubUsersRequest` | `exa.opensearch_clients_pb.AddGithubUsersResponse` |
+| `GetKnowledgeBaseWebhookUrl` | `unary` | `exa.opensearch_clients_pb.GetKnowledgeBaseWebhookUrlRequest` | `exa.opensearch_clients_pb.GetKnowledgeBaseWebhookUrlResponse` |
+| `GetConnectorInternalConfig` | `unary` | `exa.opensearch_clients_pb.GetConnectorInternalConfigRequest` | `exa.opensearch_clients_pb.GetConnectorInternalConfigResponse` |
+
+## `exa.plugin_context_pb.ContextProviderService` (3 methods)
+
+| Method | Kind | Request | Response |
+|---|---|---|---|
+| `Probe` | `unary` | `exa.plugin_context_pb.ProbeRequest` | `exa.plugin_context_pb.ProbeResponse` |
+| `Search` | `unary` | `exa.plugin_context_pb.SearchRequest` | `exa.plugin_context_pb.SearchResponse` |
+| `ResolveUri` | `unary` | `exa.plugin_context_pb.ResolveUriRequest` | `exa.plugin_context_pb.ResolveUriResponse` |
+
+## `gemini_coder.agent_ui_toolkit.iframe.AntigravityApi` (25 methods)
+
+| Method | Kind | Request | Response |
+|---|---|---|---|
+| `GetUrl` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.UrlQueryMessage` | `gemini_coder.agent_ui_toolkit.iframe.UrlResponseMessage` |
+| `Navigate` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.UrlNavigateMessage` | `gemini_coder.agent_ui_toolkit.iframe.UrlNavigateResponse` |
+| `SetEditorState` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.EditorStateMessage` | `gemini_coder.agent_ui_toolkit.iframe.EditorStateResponse` |
+| `SetContextCategories` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.SetContextCategoriesRequest` | `gemini_coder.agent_ui_toolkit.iframe.SetContextCategoriesResponse` |
+| `InsertSnippet` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.InsertSnippetRequest` | `gemini_coder.agent_ui_toolkit.iframe.InsertSnippetResponse` |
+| `AddContext` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.AddContextRequest` | `gemini_coder.agent_ui_toolkit.iframe.AddContextResponse` |
+| `SetAutoContext` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.SetAutoContextRequest` | `gemini_coder.agent_ui_toolkit.iframe.SetAutoContextResponse` |
+| `SetTheme` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.ThemeChangeMessage` | `gemini_coder.agent_ui_toolkit.iframe.ThemeChangeResponse` |
+| `AddSkills` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.AddSkillsMessage` | `gemini_coder.agent_ui_toolkit.iframe.AddSkillsResponse` |
+| `SetComments` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.SetCommentsRequest` | `gemini_coder.agent_ui_toolkit.iframe.SetCommentsResponse` |
+| `NewConversation` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.NewConversationRequest` | `gemini_coder.agent_ui_toolkit.iframe.NewConversationResponse` |
+| `OpenConversation` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.OpenConversationRequest` | `gemini_coder.agent_ui_toolkit.iframe.OpenConversationResponse` |
+| `AddFileComment` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.AddFileCommentRequest` | `gemini_coder.agent_ui_toolkit.iframe.AddFileCommentResponse` |
+| `DeleteFileComment` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.DeleteFileCommentRequest` | `gemini_coder.agent_ui_toolkit.iframe.DeleteFileCommentResponse` |
+| `EditFileComment` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.EditFileCommentRequest` | `gemini_coder.agent_ui_toolkit.iframe.EditFileCommentResponse` |
+| `TriggerSend` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.TriggerSendRequest` | `gemini_coder.agent_ui_toolkit.iframe.TriggerSendResponse` |
+| `SendCommand` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.SendCommandRequest` | `gemini_coder.agent_ui_toolkit.iframe.SendCommandResponse` |
+| `ListCommands` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.ListCommandsRequest` | `gemini_coder.agent_ui_toolkit.iframe.ListCommandsResponse` |
+| `SetFileDiffs` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.FileDiffsChangedMessage` | `gemini_coder.agent_ui_toolkit.iframe.FileDiffsChangedResponse` |
+| `SearchConversations` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.SearchConversationsRequest` | `gemini_coder.agent_ui_toolkit.iframe.SearchConversationsResponse` |
+| `GetUserQuotaSummary` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.GetUserQuotaSummaryRequest` | `gemini_coder.agent_ui_toolkit.iframe.GetUserQuotaSummaryResponse` |
+| `SignOut` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.SignOutRequest` | `gemini_coder.agent_ui_toolkit.iframe.SignOutResponse` |
+| `RefreshAuthStatus` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.RefreshAuthStatusRequest` | `gemini_coder.agent_ui_toolkit.iframe.RefreshAuthStatusResponse` |
+| `GetConsoleLogs` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.GetConsoleLogsRequest` | `gemini_coder.agent_ui_toolkit.iframe.GetConsoleLogsResponse` |
+| `SubscribeConversations` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.SubscribeConversationsRequest` | `gemini_coder.agent_ui_toolkit.iframe.SubscribeConversationsResponse` |
+
+## `gemini_coder.agent_ui_toolkit.iframe.ExtensionApi` (51 methods)
+
+| Method | Kind | Request | Response |
+|---|---|---|---|
+| `OnDidChangeUrl` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.UrlChangeMessage` | `gemini_coder.agent_ui_toolkit.iframe.UrlChangeResponse` |
+| `OnDidSendChatMessage` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.ChatMessageSentRequest` | `gemini_coder.agent_ui_toolkit.iframe.ChatMessageSentResponse` |
+| `OnDidStartConversation` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.ConversationStartedRequest` | `gemini_coder.agent_ui_toolkit.iframe.ConversationStartedResponse` |
+| `OnDidChangeConversations` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.ConversationsChangedMessage` | `gemini_coder.agent_ui_toolkit.iframe.ConversationsChangedResponse` |
+| `OnDidChangeConversationsDelta` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.ConversationsDeltaMessage` | `gemini_coder.agent_ui_toolkit.iframe.ConversationsDeltaResponse` |
+| `OpenUrl` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.OpenUrlRequest` | `gemini_coder.agent_ui_toolkit.iframe.OpenUrlResponse` |
+| `OpenFile` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.OpenFileRequest` | `gemini_coder.agent_ui_toolkit.iframe.OpenFileResponse` |
+| `OpenArtifact` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.OpenArtifactRequest` | `gemini_coder.agent_ui_toolkit.iframe.OpenArtifactResponse` |
+| `OpenSettings` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.OpenSettingsRequest` | `gemini_coder.agent_ui_toolkit.iframe.OpenSettingsResponse` |
+| `FocusAgentPanel` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.FocusAgentPanelRequest` | `gemini_coder.agent_ui_toolkit.iframe.FocusAgentPanelResponse` |
+| `OpenTerminal` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.OpenTerminalRequest` | `gemini_coder.agent_ui_toolkit.iframe.OpenTerminalResponse` |
+| `OpenDiff` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.OpenDiffRequest` | `gemini_coder.agent_ui_toolkit.iframe.OpenDiffResponse` |
+| `AddAgentEdit` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.AddAgentEditRequest` | `gemini_coder.agent_ui_toolkit.iframe.AddAgentEditResponse` |
+| `CloseAllDiffZones` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.CloseAllDiffZonesRequest` | `gemini_coder.agent_ui_toolkit.iframe.CloseAllDiffZonesResponse` |
+| `ResolveAllAgentEdits` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.ResolveAllAgentEditsRequest` | `gemini_coder.agent_ui_toolkit.iframe.ResolveAllAgentEditsResponse` |
+| `RequestAgentEditsState` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.RequestAgentEditsStateRequest` | `gemini_coder.agent_ui_toolkit.iframe.RequestAgentEditsStateResponse` |
+| `RequestDiffZonesState` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.RequestDiffZonesStateRequest` | `gemini_coder.agent_ui_toolkit.iframe.RequestDiffZonesStateResponse` |
+| `StorageGetItems` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.StorageGetItemsRequest` | `gemini_coder.agent_ui_toolkit.iframe.StorageGetItemsResponse` |
+| `StorageUpdateItems` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.StorageUpdateItemsRequest` | `gemini_coder.agent_ui_toolkit.iframe.StorageUpdateItemsResponse` |
+| `ClipboardRead` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.ClipboardReadRequest` | `gemini_coder.agent_ui_toolkit.iframe.ClipboardReadResponse` |
+| `ClipboardWriteImage` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.ClipboardWriteImageRequest` | `gemini_coder.agent_ui_toolkit.iframe.ClipboardWriteImageResponse` |
+| `OnKeyboardEvent` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.KeyboardEventRequest` | `gemini_coder.agent_ui_toolkit.iframe.KeyboardEventResponse` |
+| `OnMouseEvent` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.MouseEventRequest` | `gemini_coder.agent_ui_toolkit.iframe.MouseEventResponse` |
+| `OnWebviewFocused` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.WebviewFocusedRequest` | `gemini_coder.agent_ui_toolkit.iframe.WebviewFocusedResponse` |
+| `GetBrowserNotificationPermissionState` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.NotificationPermissionQueryMessage` | `gemini_coder.agent_ui_toolkit.iframe.NotificationPermissionStateMessage` |
+| `RequestBrowserNotificationPermission` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.NotificationPermissionRequestMessage` | `gemini_coder.agent_ui_toolkit.iframe.NotificationPermissionStateMessage` |
+| `ShowBrowserNotification` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.NotificationRequestMessage` | `gemini_coder.agent_ui_toolkit.iframe.BrowserNotificationResponse` |
+| `DismissBrowserNotification` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.NotificationDismissMessage` | `gemini_coder.agent_ui_toolkit.iframe.BrowserNotificationResponse` |
+| `ClearBrowserNotifications` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.NotificationClearRequestMessage` | `gemini_coder.agent_ui_toolkit.iframe.BrowserNotificationResponse` |
+| `ShowNotification` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.ShowNotificationRequest` | `gemini_coder.agent_ui_toolkit.iframe.ShowNotificationResponse` |
+| `ReportFeedbackMetadata` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.ReportFeedbackMetadataRequest` | `gemini_coder.agent_ui_toolkit.iframe.ReportFeedbackMetadataResponse` |
+| `ProvideFeedback` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.ProvideFeedbackRequest` | `gemini_coder.agent_ui_toolkit.iframe.ProvideFeedbackResponse` |
+| `GetHostDiagnostics` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.GetHostDiagnosticsRequest` | `gemini_coder.agent_ui_toolkit.iframe.GetHostDiagnosticsResponse` |
+| `ChangeWorkspace` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.ChangeWorkspaceRequest` | `gemini_coder.agent_ui_toolkit.iframe.ChangeWorkspaceResponse` |
+| `ExecuteNotebookCells` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.ExecuteNotebookCellsRequest` | `gemini_coder.agent_ui_toolkit.iframe.ExecuteNotebookCellsResponse` |
+| `GetEditorState` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.GetEditorStateRequest` | `gemini_coder.agent_ui_toolkit.iframe.GetEditorStateResponse` |
+| `BroadcastComments` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.BroadcastCommentsRequest` | `gemini_coder.agent_ui_toolkit.iframe.BroadcastCommentsResponse` |
+| `CanResolveConnection` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.CanResolveConnectionRequest` | `gemini_coder.agent_ui_toolkit.iframe.CanResolveConnectionResponse` |
+| `ResolveConnection` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.ResolveConnectionRequest` | `gemini_coder.agent_ui_toolkit.iframe.ResolveConnectionResponse` |
+| `OnAntigravityReady` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.OnAntigravityReadyRequest` | `gemini_coder.agent_ui_toolkit.iframe.OnAntigravityReadyResponse` |
+| `LogTelemetry` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.LogTelemetryRequest` | `gemini_coder.agent_ui_toolkit.iframe.LogTelemetryResponse` |
+| `GetContextCategories` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.GetContextCategoriesRequest` | `gemini_coder.agent_ui_toolkit.iframe.GetContextCategoriesResponse` |
+| `QueryContextCategory` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.QueryContextCategoryRequest` | `gemini_coder.agent_ui_toolkit.iframe.QueryContextCategoryResponse` |
+| `TriggerConversationSearch` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.TriggerConversationSearchRequest` | `gemini_coder.agent_ui_toolkit.iframe.TriggerConversationSearchResponse` |
+| `OnDidChangeTelemetrySetting` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.TelemetrySettingChangedRequest` | `gemini_coder.agent_ui_toolkit.iframe.TelemetrySettingChangedResponse` |
+| `OnDidChangeAuthStatus` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.AuthStatusChangedRequest` | `gemini_coder.agent_ui_toolkit.iframe.AuthStatusChangedResponse` |
+| `GetHostMicStatus` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.GetHostMicStatusRequest` | `gemini_coder.agent_ui_toolkit.iframe.GetHostMicStatusResponse` |
+| `AcquireHostMic` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.AcquireHostMicRequest` | `gemini_coder.agent_ui_toolkit.iframe.AcquireHostMicResponse` |
+| `GetKeybindingScheme` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.GetKeybindingSchemeRequest` | `gemini_coder.agent_ui_toolkit.iframe.GetKeybindingSchemeResponse` |
+| `SetKeybindingScheme` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.SetKeybindingSchemeRequest` | `gemini_coder.agent_ui_toolkit.iframe.SetKeybindingSchemeResponse` |
+| `OpenKeyboardShortcuts` | `unary` | `gemini_coder.agent_ui_toolkit.iframe.OpenKeyboardShortcutsRequest` | `gemini_coder.agent_ui_toolkit.iframe.OpenKeyboardShortcutsResponse` |
+
+## `google.internal.cloud.code.v1internal.JetskiService` (21 methods)
+
+| Method | Kind | Request | Response |
+|---|---|---|---|
+| `ListAgentPlugins` | `unary` | `google.internal.cloud.code.v1internal.ListAgentPluginsRequest` | `google.internal.cloud.code.v1internal.ListAgentPluginsResponse` |
+| `ListBuildWithGooglePlugins` | `unary` | `google.internal.cloud.code.v1internal.ListBuildWithGooglePluginsRequest` | `google.internal.cloud.code.v1internal.ListBuildWithGooglePluginsResponse` |
+| `GetAgentPlugin` | `unary` | `google.internal.cloud.code.v1internal.GetAgentPluginRequest` | `google.internal.cloud.code.v1internal.AgentPlugin` |
+| `ListCascadeNuxes` | `unary` | `google.internal.cloud.code.v1internal.ListCascadeNuxesRequest` | `google.internal.cloud.code.v1internal.ListCascadeNuxesResponse` |
+| `ListWebDocsOptions` | `unary` | `google.internal.cloud.code.v1internal.ListWebDocsOptionsRequest` | `google.internal.cloud.code.v1internal.ListWebDocsOptionsResponse` |
+| `RewriteUri` | `unary` | `google.internal.cloud.code.v1internal.RewriteUriRequest` | `google.internal.cloud.code.v1internal.RewriteUriResponse` |
+| `FetchUserInfo` | `unary` | `google.internal.cloud.code.v1internal.FetchUserInfoRequest` | `google.internal.cloud.code.v1internal.FetchUserInfoResponse` |
+| `SetUserSettings` | `unary` | `google.internal.cloud.code.v1internal.SetUserSettingsRequest` | `google.internal.cloud.code.v1internal.SetUserSettingsResponse` |
+| `TabChat` | `server_streaming` | `google.internal.cloud.code.v1internal.TabChatRequest` | `google.internal.cloud.code.v1internal.TabChatResponse` |
+| `CheckUrlDenylist` | `unary` | `google.internal.cloud.code.v1internal.CheckUrlDenylistRequest` | `google.internal.cloud.code.v1internal.CheckUrlDenylistResponse` |
+| `CheckUrlAntivirus` | `unary` | `google.internal.cloud.code.v1internal.CheckUrlAntivirusRequest` | `google.internal.cloud.code.v1internal.CheckUrlAntivirusResponse` |
+| `GetHealth` | `unary` | `google.internal.cloud.code.v1internal.GetHealthRequest` | `google.internal.cloud.code.v1internal.Health` |
+| `RecordTrajectoryAnalytics` | `unary` | `google.internal.cloud.code.v1internal.RecordTrajectoryAnalyticsRequest` | `google.internal.cloud.code.v1internal.RecordTrajectoryAnalyticsResponse` |
+| `WriteTrajectoryACLs` | `unary` | `google.internal.cloud.code.v1internal.WriteTrajectoryACLsRequest` | `google.internal.cloud.code.v1internal.WriteTrajectoryACLsResponse` |
+| `FetchFromTrawlerCache` | `unary` | `google.internal.cloud.code.v1internal.FetchFromTrawlerCacheRequest` | `google.internal.cloud.code.v1internal.FetchFromTrawlerCacheResponse` |
+| `RegisterInteraction` | `unary` | `google.internal.cloud.code.v1internal.RegisterInteractionRequest` | `google.internal.cloud.code.v1internal.RegisterInteractionResponse` |
+| `BattleModeOverrides` | `unary` | `google.internal.cloud.code.v1internal.BattleModeOverridesRequest` | `google.internal.cloud.code.v1internal.BattleModeOverridesResponse` |
+| `BattleModeAutoTrigger` | `unary` | `google.internal.cloud.code.v1internal.BattleModeAutoTriggerRequest` | `google.internal.cloud.code.v1internal.BattleModeAutoTriggerResponse` |
+| `UploadPerformanceProfile` | `unary` | `google.internal.cloud.code.v1internal.UploadPerformanceProfileRequest` | `google.internal.cloud.code.v1internal.UploadPerformanceProfileResponse` |
+| `ProvisionConversationBundleDir` | `unary` | `google.internal.cloud.code.v1internal.ProvisionConversationBundleDirRequest` | `google.internal.cloud.code.v1internal.ProvisionConversationBundleDirResponse` |
+| `GetBundleWriteMint` | `unary` | `google.internal.cloud.code.v1internal.GetBundleWriteMintRequest` | `google.internal.cloud.code.v1internal.GetBundleWriteMintResponse` |
